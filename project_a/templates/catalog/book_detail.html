@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+<p class="text-muted">{{ book.author }} · {{ book.category.name }}</p>
+<p class="fs-4 fw-bold">{{ book.price }} ₴</p>
+<p>{{ book.description|linebreaks }}</p>
+<p>{% translate "In stock" %}: {{ book.stock }}</p>
+<a href="{% url 'catalog:book-list' %}" class="btn btn-outline-secondary">{% translate "Back to catalog" %}</a>
+{% endblock %}

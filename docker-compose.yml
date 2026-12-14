@@ -1,0 +1,49 @@
+services:
+  db_a:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bookstore}
+      POSTGRES_USER: ${POSTGRES_USER:-bookstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookstore}
+    volumes:
+      - postgres_a_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web_a:
+    build: ./project_a
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-bookstore}:${POSTGRES_PASSWORD:-bookstore}@db_a:5432/${POSTGRES_DB:-bookstore}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - static_a:/app/staticfiles
+      - media_a:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db_a:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_a_data:
+  static_a:
+  media_a:
