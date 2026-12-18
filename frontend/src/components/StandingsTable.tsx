@@ -49,7 +49,7 @@ export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches
               <td className="text-center">{row.won}</td>
               <td className="text-center">{row.drawn}</td>
               <td className="text-center">{row.lost}</td>
-              <td className="text-center text-muted">
+              <td className="whitespace-nowrap text-center text-muted">
                 {row.goals_for}–{row.goals_against}
               </td>
               <td className="text-center">
