@@ -5,6 +5,7 @@ from typing import Any
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.league.models import Goal, Match, Membership, Season, Team
@@ -113,7 +114,7 @@ class MyMembershipSerializer(serializers.ModelSerializer):
     def validate_team(self, team: Team) -> Team:
         player = self.context["request"].user
         if Membership.objects.filter(player=player, team=team).exists():
-            raise serializers.ValidationError("You have already applied to this team.")
+            raise serializers.ValidationError(_("You have already applied to this team."))
         return team
 
 

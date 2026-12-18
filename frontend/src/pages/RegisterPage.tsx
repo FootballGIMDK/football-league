@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -9,6 +10,7 @@ import { ErrorBox } from "../components/States";
 import { startSession } from "../lib/session";
 
 export function RegisterPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,13 +39,11 @@ export function RegisterPage() {
 
   return (
     <AuthCard
-      title="Реєстрація гравця"
+      title={t("auth.registerTitle")}
       aside={
         <>
-          <p className="font-display text-2xl font-bold">Знайдіть свою команду</p>
-          <p className="text-chalk/80">
-            Після реєстрації подайте заявку в команду. Капітан підтвердить її і дасть номер.
-          </p>
+          <p className="font-display text-2xl font-bold">{t("auth.registerHeadline")}</p>
+          <p className="text-chalk/80">{t("auth.registerText")}</p>
         </>
       }
     >
@@ -53,36 +53,36 @@ export function RegisterPage() {
       {error && <ErrorBox message={error} />}
       <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
         <label className="field">
-          Ім'я
+          {t("auth.firstName")}
           <input name="first_name" autoComplete="given-name" />
         </label>
         <label className="field">
-          Прізвище
+          {t("auth.lastName")}
           <input name="last_name" autoComplete="family-name" />
         </label>
         <label className="field sm:col-span-2">
-          Логін
+          {t("auth.username")}
           <input name="username" autoComplete="username" required />
         </label>
         <label className="field sm:col-span-2">
-          Email
+          {t("auth.email")}
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label className="field sm:col-span-2">
-          Пароль
+          {t("auth.password")}
           <input name="password" type="password" autoComplete="new-password" minLength={8} required />
           <span className="text-xs font-normal text-muted">
-            Щонайменше 8 символів, не лише цифри і не схожий на логін.
+            {t("auth.passwordHint")}
           </span>
         </label>
         <button className="btn sm:col-span-2" disabled={busy}>
-          {busy ? "Створюємо акаунт…" : "Створити акаунт"}
+          {busy ? t("auth.registering") : t("auth.registerButton")}
         </button>
       </form>
       <p className="text-sm text-muted">
-        Уже зареєстровані?{" "}
+        {t("auth.haveAccount")}{" "}
         <Link to="/login" className="font-medium text-turf hover:underline">
-          Увійти
+          {t("auth.loginLink")}
         </Link>
       </p>
     </AuthCard>

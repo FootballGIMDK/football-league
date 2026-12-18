@@ -1,0 +1,169 @@
+{
+  "nav": {
+    "brand": "League",
+    "home": "League, home page",
+    "main": "Main navigation",
+    "standings": "Standings",
+    "fixtures": "Fixtures",
+    "teams": "Teams",
+    "scorers": "Top scorers",
+    "cabinet": "My account",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "language": "Language",
+    "footer": "Amateur football league",
+    "apiDocs": "API docs",
+    "title": "League: amateur football"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "offline": "The server is not responding. Check your connection and try again.",
+    "error": "Error {{status}}",
+    "unknownError": "Something went wrong",
+    "round": "Round {{round}}",
+    "captain": "Captain: {{name}}",
+    "cancelledShort": "canc."
+  },
+  "result": {
+    "W": "W",
+    "D": "D",
+    "L": "L",
+    "W_title": "Win",
+    "D_title": "Draw",
+    "L_title": "Loss"
+  },
+  "position": {
+    "GK": "Goalkeeper",
+    "DF": "Defender",
+    "MF": "Midfielder",
+    "FW": "Forward",
+    "none": "Not set"
+  },
+  "home": {
+    "noSeason": "No season yet. An organizer adds it in the admin.",
+    "next": "Next match",
+    "last": "Latest match",
+    "title": "Standings",
+    "noTeams": "No teams in this season yet.",
+    "rules": "3 points for a win, 1 for a draw. On equal points, goal difference decides, then goals scored.",
+    "scorers": "Top scorers",
+    "noGoals": "Nobody has scored yet.",
+    "allScorers": "All top scorers"
+  },
+  "table": {
+    "caption": "League table",
+    "team": "Team",
+    "P": "P",
+    "P_title": "Played",
+    "W": "W",
+    "W_title": "Won",
+    "D": "D",
+    "D_title": "Drawn",
+    "L": "L",
+    "L_title": "Lost",
+    "goals": "Goals",
+    "goals_title": "Scored and conceded",
+    "GD": "GD",
+    "GD_title": "Goal difference",
+    "form": "Form",
+    "points": "Pts"
+  },
+  "match": {
+    "label": "Match",
+    "details": "Match details",
+    "score": "Score {{score}}",
+    "goals": "Goals",
+    "notPlayed": "This match has not been played yet.",
+    "goalless": "A goalless draw."
+  },
+  "fixtures": {
+    "title": "Fixtures",
+    "subtitle": "{{season}}. Every team plays every other team once.",
+    "empty": "The season's fixtures are not out yet."
+  },
+  "teams": {
+    "title": "Teams",
+    "empty": "No teams yet.",
+    "summary": "Captain {{captain}}. Won {{won}}, drawn {{drawn}}, lost {{lost}}.",
+    "form": "Form",
+    "apply": "Apply to join",
+    "squad": "Squad",
+    "noSquad": "The captain has not accepted anyone yet.",
+    "matches": "Matches",
+    "noMatches": "No matches yet."
+  },
+  "scorers": {
+    "title": "Top scorers",
+    "empty": "Nobody has scored this season yet."
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "loginHeadline": "Back on the pitch",
+    "loginText": "Your team requests and player profile are waiting in your account.",
+    "username": "Username",
+    "password": "Password",
+    "loginButton": "Log in",
+    "loggingIn": "Logging in…",
+    "noAccount": "No account yet?",
+    "registerLink": "Sign up",
+    "registerTitle": "Player sign-up",
+    "registerHeadline": "Find your team",
+    "registerText": "After signing up, apply to a team. The captain confirms it and gives you a number.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "passwordHint": "At least 8 characters, not only digits and not like your username.",
+    "registerButton": "Create account",
+    "registering": "Creating account…",
+    "haveAccount": "Already signed up?",
+    "loginLink": "Log in",
+    "orPassword": "or with username and password"
+  },
+  "cabinet": {
+    "hello": "Hi, {{name}}",
+    "title": "Player account",
+    "login": "Username {{username}}",
+    "profile": "Profile",
+    "phone": "Phone",
+    "position": "Position",
+    "number": "Preferred number",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "myTeams": "My teams",
+    "apply": "Apply to a team",
+    "noTeamsBefore": "You are not in a team yet.",
+    "noTeamsLink": "Pick a team",
+    "noTeamsAfter": "and apply.",
+    "status": {
+      "pending": "Waiting for captain",
+      "active": "In the squad",
+      "rejected": "Rejected"
+    }
+  },
+  "join": {
+    "title": "Apply to a team",
+    "steps": "Steps",
+    "step1": "Team",
+    "step2": "Confirm",
+    "step3": "Done",
+    "alreadyApplied": "Already applied",
+    "reviewer": "Captain {{name}} will review your request.",
+    "player": "Player",
+    "shirt": "Shirt number",
+    "anyNumber": "Any",
+    "send": "Send request",
+    "sending": "Sending…",
+    "other": "Pick another team",
+    "doneTitle": "Request sent",
+    "doneText": "Team {{team}}. Status: waiting for the captain. Once accepted, the team appears in your account as “In the squad”.",
+    "toCabinet": "Go to my account"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address may be mistyped, or the team was renamed.",
+    "back": "Back to the standings"
+  }
+}

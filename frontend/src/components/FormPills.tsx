@@ -1,4 +1,5 @@
-import { RESULT_LABEL, RESULT_TITLE, type Result } from "../lib/football";
+import { useTranslation } from "react-i18next";
+import type { Result } from "../lib/football";
 
 const STYLE: Record<Result, string> = {
   W: "bg-turf text-chalk",
@@ -7,16 +8,17 @@ const STYLE: Record<Result, string> = {
 };
 
 export function FormPills({ results }: { results: Result[] }) {
+  const { t } = useTranslation();
   if (!results.length) return <span className="text-muted">—</span>;
   return (
-    <span className="inline-flex gap-1" aria-label={results.map((r) => RESULT_TITLE[r]).join(", ")}>
+    <span className="inline-flex gap-1" aria-label={results.map((r) => t(`result.${r}_title`)).join(", ")}>
       {results.map((r, i) => (
         <span
           key={i}
-          title={RESULT_TITLE[r]}
+          title={t(`result.${r}_title`)}
           className={`grid size-5 place-items-center rounded-full text-[10px] font-bold ${STYLE[r]}`}
         >
-          {RESULT_LABEL[r]}
+          {t(`result.${r}`)}
         </span>
       ))}
     </span>

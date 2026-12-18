@@ -67,6 +67,9 @@ flowchart LR
     через refresh-токен і повторює запит;
   - вхід через Google: кнопка Google Identity Services → `POST /api/v1/auth/google/`,
     бекенд перевіряє ID-токен і видає наш JWT;
+  - дві мови, українська й англійська: react-i18next, словники `src/locales/uk.json` і `en.json`,
+    перемикач UK/EN (вибір зберігається). Мова йде на бекенд у заголовку `Accept-Language`,
+    і Django (`LocaleMiddleware` + gettext) повертає помилки API тією ж мовою;
   - production-збірка роздається NGINX у власному контейнері, `/api` проксіюється на web_a.
 - **Кеш (Redis):** турнірна таблиця з інвалідацією через сигнали, відповіді ProjectB,
   статистика в ProjectB.
@@ -80,7 +83,7 @@ flowchart LR
 Python 3.12 · Django 5.2 · DRF · simplejwt · drf-spectacular · PostgreSQL 16 · Redis 7 ·
 Celery 5 · Gunicorn · NGINX · WhiteNoise · Sentry · Docker Compose · pytest · ruff ·
 GitHub Actions · Render · React 19 · TypeScript · Vite · React Router · Zustand · axios ·
-Tailwind CSS 4 · Vitest · Vercel
+Tailwind CSS 4 · i18next · Vitest · Vercel
 
 ## Швидкий старт (Docker Compose)
 
@@ -145,8 +148,8 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 ## Тести та лінтер
 
 ```bash
-cd project_a && ../.venv/bin/pytest      # 83 тести: unit, integration (A→B з mock), API, Google
-cd frontend && npm test                  # 14 тестів Vitest: interceptor, store, утиліти, таблиця
+cd project_a && ../.venv/bin/pytest      # 85 тестів: unit, integration (A→B з mock), API, Google
+cd frontend && npm test                  # 17 тестів Vitest: interceptor, store, i18n, утиліти, таблиця
 cd project_b && ../.venv/bin/pytest      # 8 тестів API аналітики
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```

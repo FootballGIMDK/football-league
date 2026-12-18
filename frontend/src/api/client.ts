@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import i18n, { currentLanguage } from "../i18n";
 import { useAuth } from "../store/auth";
 
 /**
@@ -13,6 +14,8 @@ import { useAuth } from "../store/auth";
 export const api = axios.create({ baseURL: "/api/v1", timeout: 15000 });
 
 api.interceptors.request.use((config) => {
+  // Django's LocaleMiddleware reads this and answers with translated error messages.
+  config.headers["Accept-Language"] = currentLanguage();
   const { access } = useAuth.getState();
   if (access) config.headers.Authorization = `Bearer ${access}`;
   return config;
@@ -59,7 +62,7 @@ api.interceptors.response.use(
 /** Human-readable message from a DRF error response. */
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    if (!error.response) return "Сервер не відповідає. Перевірте з'єднання й спробуйте ще раз.";
+    if (!error.response) return i18n.t("common.offline");
     const data = error.response.data as Record<string, unknown> | undefined;
     if (data && typeof data === "object") {
       if (typeof data.detail === "string") return data.detail;
@@ -70,7 +73,7 @@ export function errorMessage(error: unknown): string {
         return field === "non_field_errors" ? text : `${field}: ${text}`;
       }
     }
-    return `Помилка ${error.response.status}`;
+    return i18n.t("common.error", { status: error.response.status });
   }
-  return error instanceof Error ? error.message : "Щось пішло не так";
+  return error instanceof Error ? error.message : i18n.t("common.unknownError");
 }

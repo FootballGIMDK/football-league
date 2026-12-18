@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { Match } from "../api/types";
@@ -5,6 +6,7 @@ import { formatDay, formatTime } from "../lib/football";
 import { Crest } from "./Crest";
 
 export function MatchRow({ match, highlightTeam }: { match: Match; highlightTeam?: number }) {
+  const { t } = useTranslation();
   const finished = match.status === "finished";
   const side = (id: number) => (id === highlightTeam ? "font-semibold" : "");
   return (
@@ -26,7 +28,7 @@ export function MatchRow({ match, highlightTeam }: { match: Match; highlightTeam
           {finished
             ? `${match.home_score}:${match.away_score}`
             : match.status === "cancelled"
-              ? "скас."
+              ? t("common.cancelledShort")
               : formatTime(match.kickoff)}
         </span>
         <span className={`flex items-center gap-2 ${side(match.away_team)}`}>

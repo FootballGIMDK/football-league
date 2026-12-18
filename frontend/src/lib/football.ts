@@ -1,4 +1,5 @@
-import type { Match, Player, Position } from "../api/types";
+import type { Match, Player } from "../api/types";
+import { currentLanguage } from "../i18n";
 
 /** Each team gets a stable kit colour from its slug, so crests look the same everywhere. */
 const KIT_COLORS = [
@@ -47,34 +48,29 @@ export function formGuide(matches: Match[], teamId: number, count = 5): Result[]
     .slice(-count);
 }
 
-export const RESULT_LABEL: Record<Result, string> = { W: "В", D: "Н", L: "П" };
-export const RESULT_TITLE: Record<Result, string> = {
-  W: "Перемога",
-  D: "Нічия",
-  L: "Поразка",
-};
-
-export const POSITION_LABEL: Record<Exclude<Position, "">, string> = {
-  GK: "Воротар",
-  DF: "Захисник",
-  MF: "Півзахисник",
-  FW: "Нападник",
-};
+export const POSITIONS = ["GK", "DF", "MF", "FW"] as const;
 
 export function playerName(player: Pick<Player, "first_name" | "last_name" | "username">) {
   const full = `${player.first_name} ${player.last_name}`.trim();
   return full || player.username;
 }
 
-const dayFormat = new Intl.DateTimeFormat("uk-UA", {
-  weekday: "short",
-  day: "numeric",
-  month: "long",
-});
-const timeFormat = new Intl.DateTimeFormat("uk-UA", { hour: "2-digit", minute: "2-digit" });
+const LOCALES = { uk: "uk-UA", en: "en-GB" } as const;
 
-export const formatDay = (iso: string) => dayFormat.format(new Date(iso));
-export const formatTime = (iso: string) => timeFormat.format(new Date(iso));
+export function formatDay(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALES[currentLanguage()], {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(iso));
+}
+
+export function formatTime(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALES[currentLanguage()], {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
 
 /** Next scheduled match, or the latest finished one when the season is over. */
 export function featuredMatch(matches: Match[], now = new Date()): Match | null {

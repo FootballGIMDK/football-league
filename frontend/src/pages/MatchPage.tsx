@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
 import { leagueApi } from "../api/endpoints";
@@ -7,6 +8,7 @@ import { useApi } from "../hooks/useApi";
 import { playerName } from "../lib/football";
 
 export function MatchPage() {
+  const { t } = useTranslation();
   const id = Number(useParams().id);
   const { data: match, error, loading, reload } = useApi(() => leagueApi.match(id), [id]);
   if (loading) return <Loading />;
@@ -22,10 +24,10 @@ export function MatchPage() {
       <Scoreboard match={match} />
       <section className="grid gap-3" aria-labelledby="goals">
         <h2 id="goals" className="text-lg font-bold">
-          Голи
+          {t("match.goals")}
         </h2>
         {match.status !== "finished" ? (
-          <Empty>Матч ще не зіграно.</Empty>
+          <Empty>{t("match.notPlayed")}</Empty>
         ) : goals.length ? (
           <ol className="panel divide-y divide-line">
             {goals.map((goal) => {
@@ -47,7 +49,7 @@ export function MatchPage() {
             })}
           </ol>
         ) : (
-          <Empty>Нульова нічия, голів не було.</Empty>
+          <Empty>{t("match.goalless")}</Empty>
         )}
       </section>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -7,16 +8,17 @@ import type { MyMembership, Profile } from "../api/types";
 import { Crest } from "../components/Crest";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
-import { POSITION_LABEL } from "../lib/football";
+import { POSITIONS } from "../lib/football";
 import { useAuth } from "../store/auth";
 
-const STATUS: Record<MyMembership["status"], { label: string; className: string }> = {
-  pending: { label: "Чекає на капітана", className: "bg-card-yellow/25 text-ink" },
-  active: { label: "У складі", className: "bg-turf text-chalk" },
-  rejected: { label: "Відхилено", className: "bg-card-red/15 text-card-red" },
+const STATUS_STYLE: Record<MyMembership["status"], string> = {
+  pending: "bg-card-yellow/25 text-ink",
+  active: "bg-turf text-chalk",
+  rejected: "bg-card-red/15 text-card-red",
 };
 
 function ProfileForm({ profile }: { profile: Profile }) {
+  const { t } = useTranslation();
   const setUser = useAuth((s) => s.setUser);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         preferred_number: form.preferred_number ? Number(form.preferred_number) : null,
       } as Partial<Profile>);
       setUser(updated);
-      setMessage("Профіль збережено.");
+      setMessage(t("cabinet.saved"));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -45,34 +47,34 @@ function ProfileForm({ profile }: { profile: Profile }) {
   return (
     <form onSubmit={onSubmit} className="panel grid gap-4 p-6 sm:grid-cols-2">
       <label className="field">
-        Ім'я
+        {t("auth.firstName")}
         <input name="first_name" defaultValue={profile.first_name} />
       </label>
       <label className="field">
-        Прізвище
+        {t("auth.lastName")}
         <input name="last_name" defaultValue={profile.last_name} />
       </label>
       <label className="field">
-        Email
+        {t("auth.email")}
         <input name="email" type="email" defaultValue={profile.email} required />
       </label>
       <label className="field">
-        Телефон
+        {t("cabinet.phone")}
         <input name="phone" type="tel" defaultValue={profile.phone} />
       </label>
       <label className="field">
-        Позиція
+        {t("cabinet.position")}
         <select name="position" defaultValue={profile.position}>
-          <option value="">Не вказано</option>
-          {Object.entries(POSITION_LABEL).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
+          <option value="">{t("position.none")}</option>
+          {POSITIONS.map((code) => (
+            <option key={code} value={code}>
+              {t(`position.${code}`)}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        Бажаний номер
+        {t("cabinet.number")}
         <input
           name="preferred_number"
           type="number"
@@ -83,7 +85,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </label>
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
         <button className="btn" disabled={busy}>
-          {busy ? "Зберігаємо…" : "Зберегти профіль"}
+          {busy ? t("cabinet.saving") : t("cabinet.save")}
         </button>
         {message && <span role="status" className="text-turf">{message}</span>}
       </div>
@@ -97,6 +99,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
 }
 
 export function CabinetPage() {
+  const { t } = useTranslation();
   const { data, error, loading, reload } = useApi(
     () => Promise.all([authApi.me(), authApi.myMemberships()]),
     [],
@@ -110,15 +113,15 @@ export function CabinetPage() {
     <div className="grid gap-10">
       <div>
         <h1 className="text-2xl font-bold sm:text-3xl">
-          {profile.first_name ? `Привіт, ${profile.first_name}` : "Кабінет гравця"}
+          {profile.first_name ? t("cabinet.hello", { name: profile.first_name }) : t("cabinet.title")}
         </h1>
-        <p className="mt-1 text-muted">Логін {profile.username}</p>
+        <p className="mt-1 text-muted">{t("cabinet.login", { username: profile.username })}</p>
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
         <section className="grid content-start gap-3" aria-labelledby="profile">
           <h2 id="profile" className="text-lg font-bold">
-            Профіль
+            {t("cabinet.profile")}
           </h2>
           <ProfileForm profile={profile} />
         </section>
@@ -126,10 +129,10 @@ export function CabinetPage() {
         <section className="grid content-start gap-3" aria-labelledby="my-teams">
           <div className="flex items-center justify-between">
             <h2 id="my-teams" className="text-lg font-bold">
-              Мої команди
+              {t("cabinet.myTeams")}
             </h2>
             <Link to="/me/join" className="text-sm font-medium text-turf hover:underline">
-              Подати заявку
+              {t("cabinet.apply")}
             </Link>
           </div>
           {memberships.length ? (
@@ -141,19 +144,19 @@ export function CabinetPage() {
                     {m.team_detail.name}
                     {m.number && <span className="ml-2 text-muted">№{m.number}</span>}
                   </Link>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[m.status].className}`}>
-                    {STATUS[m.status].label}
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[m.status]}`}>
+                    {t(`cabinet.status.${m.status}`)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
             <Empty>
-              Ви ще не в команді.{" "}
+              {t("cabinet.noTeamsBefore")}{" "}
               <Link to="/me/join" className="font-medium text-turf hover:underline">
-                Оберіть команду
+                {t("cabinet.noTeamsLink")}
               </Link>{" "}
-              і подайте заявку.
+              {t("cabinet.noTeamsAfter")}
             </Empty>
           )}
         </section>

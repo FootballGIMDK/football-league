@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -9,13 +10,14 @@ import { ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import { playerName } from "../lib/football";
 
-const STEPS = ["Команда", "Підтвердження", "Готово"];
+const STEPS = ["join.step1", "join.step2", "join.step3"];
 
 /**
  * Joining a team in three steps (the league's version of cart → checkout → done):
  * pick a team, confirm the request with a shirt number, see the result.
  */
 export function JoinTeamPage() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const { data, error, loading, reload } = useApi(
     () => Promise.all([leagueApi.teams(), authApi.myMemberships(), authApi.me()]),
@@ -32,7 +34,7 @@ export function JoinTeamPage() {
   if (!data) return null;
   const [teams, memberships, me] = data;
   const applied = new Set(memberships.map((m) => m.team));
-  const preselected = teams.find((t) => t.slug === params.get("team") && !applied.has(t.id));
+  const preselected = teams.find((x) => x.slug === params.get("team") && !applied.has(x.id));
   const team = selected ?? preselected ?? null;
   const step = done ? 2 : team ? 1 : 0;
 
@@ -51,9 +53,9 @@ export function JoinTeamPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">Заявка в команду</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">{t("join.title")}</h1>
 
-      <ol className="flex gap-2" aria-label="Кроки">
+      <ol className="flex gap-2" aria-label={t("join.steps")}>
         {STEPS.map((label, i) => (
           <li
             key={label}
@@ -63,28 +65,28 @@ export function JoinTeamPage() {
             }`}
           >
             <span className="font-display">{i + 1}</span>
-            {label}
+            {t(label)}
           </li>
         ))}
       </ol>
 
       {step === 0 && (
         <ul className="grid gap-2 sm:grid-cols-2">
-          {teams.map((t) => {
-            const already = applied.has(t.id);
+          {teams.map((option) => {
+            const already = applied.has(option.id);
             return (
-              <li key={t.id}>
+              <li key={option.id}>
                 <button
                   type="button"
                   disabled={already}
-                  onClick={() => setSelected(t)}
+                  onClick={() => setSelected(option)}
                   className="panel flex w-full items-center gap-3 p-4 text-left enabled:hover:border-turf disabled:opacity-50"
                 >
-                  <Crest team={t} />
+                  <Crest team={option} />
                   <span className="grid flex-1">
-                    <span className="font-medium">{t.name}</span>
+                    <span className="font-medium">{option.name}</span>
                     <span className="text-sm text-muted">
-                      {already ? "Заявку вже подано" : `Капітан: ${playerName(t.captain)}`}
+                      {already ? t("join.alreadyApplied") : t("common.captain", { name: playerName(option.captain) })}
                     </span>
                   </span>
                 </button>
@@ -100,37 +102,37 @@ export function JoinTeamPage() {
             <Crest team={team} size="lg" />
             <div>
               <p className="font-display text-xl font-bold">{team.name}</p>
-              <p className="text-muted">Заявку розгляне капітан {playerName(team.captain)}.</p>
+              <p className="text-muted">{t("join.reviewer", { name: playerName(team.captain) })}</p>
             </div>
           </div>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-muted">Гравець</dt>
+              <dt className="text-muted">{t("join.player")}</dt>
               <dd className="font-medium">{playerName(me)}</dd>
             </div>
             <div>
-              <dt className="text-muted">Email</dt>
+              <dt className="text-muted">{t("auth.email")}</dt>
               <dd className="font-medium">{me.email}</dd>
             </div>
           </dl>
           <label className="field max-w-48">
-            Номер на футболці
+            {t("join.shirt")}
             <input
               type="number"
               min={1}
               max={99}
               value={number}
-              placeholder={me.preferred_number ? String(me.preferred_number) : "Будь-який"}
+              placeholder={me.preferred_number ? String(me.preferred_number) : t("join.anyNumber")}
               onChange={(e) => setNumber(e.target.value)}
             />
           </label>
           {submitError && <ErrorBox message={submitError} />}
           <div className="flex flex-wrap gap-3">
             <button type="button" className="btn" onClick={submit} disabled={busy}>
-              {busy ? "Надсилаємо…" : "Надіслати заявку"}
+              {busy ? t("join.sending") : t("join.send")}
             </button>
             <button type="button" className="btn-ghost" onClick={() => setSelected(null)}>
-              Обрати іншу команду
+              {t("join.other")}
             </button>
           </div>
         </div>
@@ -138,13 +140,10 @@ export function JoinTeamPage() {
 
       {step === 2 && done && (
         <div className="grid gap-4 rounded-panel bg-turf p-8 text-chalk">
-          <p className="font-display text-2xl font-bold">Заявку надіслано</p>
-          <p className="text-chalk/85">
-            Команда {done.team_detail.name}. Статус: чекає на капітана. Коли її приймуть, команда
-            з'явиться у вашому кабінеті зі статусом «У складі».
-          </p>
+          <p className="font-display text-2xl font-bold">{t("join.doneTitle")}</p>
+          <p className="text-chalk/85">{t("join.doneText", { team: done.team_detail.name })}</p>
           <Link to="/me" className="btn w-fit bg-chalk text-ink hover:bg-white">
-            До кабінету
+            {t("join.toCabinet")}
           </Link>
         </div>
       )}

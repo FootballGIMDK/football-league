@@ -1,13 +1,38 @@
+import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
+import { LANGUAGES } from "../i18n";
 import { useAuth } from "../store/auth";
 
 const NAV = [
-  { to: "/", label: "Таблиця", end: true },
-  { to: "/fixtures", label: "Календар" },
-  { to: "/teams", label: "Команди" },
-  { to: "/scorers", label: "Бомбардири" },
+  { to: "/", key: "nav.standings", end: true },
+  { to: "/fixtures", key: "nav.fixtures" },
+  { to: "/teams", key: "nav.teams" },
+  { to: "/scorers", key: "nav.scorers" },
 ];
+
+function LanguageSwitch() {
+  const { t, i18n } = useTranslation();
+  return (
+    <div role="group" aria-label={t("nav.language")} className="flex rounded-full border border-line bg-white p-0.5">
+      {LANGUAGES.map(({ code, label }) => {
+        const active = i18n.resolvedLanguage === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            lang={code}
+            aria-pressed={active}
+            onClick={() => void i18n.changeLanguage(code)}
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-turf text-chalk" : "text-muted hover:text-ink"}`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
@@ -15,6 +40,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function Layout() {
+  const { t } = useTranslation();
   const user = useAuth((s) => s.user);
   const access = useAuth((s) => s.access);
   const logout = useAuth((s) => s.logout);
@@ -23,24 +49,25 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-6">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="Ліга, на головну">
+        <Link to="/" className="flex items-center gap-2.5" aria-label={t("nav.home")}>
           <span className="grid size-9 place-items-center rounded-full bg-turf" aria-hidden="true">
             <span className="size-3.5 rounded-full border-2 border-chalk" />
           </span>
-          <span className="font-display text-lg font-bold">Ліга</span>
+          <span className="font-display text-lg font-bold">{t("nav.brand")}</span>
         </Link>
-        <nav aria-label="Основна навігація" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+        <nav aria-label={t("nav.main")} className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
-              {item.label}
+              {t(item.key)}
             </NavLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitch />
           {access ? (
             <>
               <NavLink to="/me" className={navClass}>
-                {user?.first_name || user?.username || "Кабінет"}
+                {user?.first_name || user?.username || t("nav.cabinet")}
               </NavLink>
               <button
                 type="button"
@@ -50,16 +77,16 @@ export function Layout() {
                   navigate("/");
                 }}
               >
-                Вийти
+                {t("nav.logout")}
               </button>
             </>
           ) : (
             <>
               <NavLink to="/login" className={navClass}>
-                Увійти
+                {t("nav.login")}
               </NavLink>
               <Link to="/register" className="btn py-2 text-sm">
-                Зареєструватися
+                {t("nav.register")}
               </Link>
             </>
           )}
@@ -69,9 +96,9 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="flex flex-wrap justify-between gap-2 border-t border-line py-6 text-sm text-muted">
-        <span>Аматорська футбольна ліга</span>
+        <span>{t("nav.footer")}</span>
         <a className="hover:text-turf" href="/api/v1/docs/">
-          Документація API
+          {t("nav.apiDocs")}
         </a>
       </footer>
     </div>

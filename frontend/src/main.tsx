@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import { authApi } from "./api/endpoints";
 import { App } from "./App";
+import "./i18n";
 import "./index.css";
 import { useAuth } from "./store/auth";
 

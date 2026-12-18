@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { leagueApi } from "../api/endpoints";
@@ -6,10 +7,11 @@ import { FormPills } from "../components/FormPills";
 import { MatchRow } from "../components/MatchRow";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
-import { POSITION_LABEL, formGuide, playerName, resultFor } from "../lib/football";
+import { formGuide, playerName, resultFor } from "../lib/football";
 import { useAuth } from "../store/auth";
 
 export function TeamPage() {
+  const { t } = useTranslation();
   const { slug = "" } = useParams();
   const loggedIn = useAuth((s) => Boolean(s.access));
   const { data, error, loading, reload } = useApi(
@@ -32,25 +34,29 @@ export function TeamPage() {
         <div className="grid gap-2">
           <h1 className="text-3xl font-bold sm:text-4xl">{team.name}</h1>
           <p className="text-muted">
-            Капітан {playerName(team.captain)}. Перемог {count("W")}, нічиїх {count("D")},
-            поразок {count("L")}.
+            {t("teams.summary", {
+              captain: playerName(team.captain),
+              won: count("W"),
+              drawn: count("D"),
+              lost: count("L"),
+            })}
           </p>
           <div className="flex items-center gap-2 text-sm">
-            Форма <FormPills results={formGuide(matches, team.id)} />
+            {t("teams.form")} <FormPills results={formGuide(matches, team.id)} />
           </div>
         </div>
         <Link
           to={loggedIn ? `/me/join?team=${team.slug}` : "/login"}
           className="btn ml-auto"
         >
-          Подати заявку в команду
+          {t("teams.apply")}
         </Link>
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[20rem_1fr]">
         <section className="grid content-start gap-3" aria-labelledby="squad">
           <h2 id="squad" className="text-lg font-bold">
-            Склад
+            {t("teams.squad")}
           </h2>
           {players.length ? (
             <ul className="panel divide-y divide-line">
@@ -62,20 +68,20 @@ export function TeamPage() {
                   <span className="grid">
                     <span>{playerName(m.player)}</span>
                     {m.player.position && (
-                      <span className="text-sm text-muted">{POSITION_LABEL[m.player.position]}</span>
+                      <span className="text-sm text-muted">{t(`position.${m.player.position}`)}</span>
                     )}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>Капітан ще не прийняв жодної заявки.</Empty>
+            <Empty>{t("teams.noSquad")}</Empty>
           )}
         </section>
 
         <section className="grid content-start gap-3" aria-labelledby="matches">
           <h2 id="matches" className="text-lg font-bold">
-            Матчі
+            {t("teams.matches")}
           </h2>
           {matches.length ? (
             <ul className="panel p-1.5">
@@ -84,7 +90,7 @@ export function TeamPage() {
               ))}
             </ul>
           ) : (
-            <Empty>Матчів ще немає.</Empty>
+            <Empty>{t("teams.noMatches")}</Empty>
           )}
         </section>
       </div>

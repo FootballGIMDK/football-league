@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { leagueApi } from "../api/endpoints";
 import type { Match } from "../api/types";
 import { MatchRow } from "../components/MatchRow";
@@ -16,23 +17,24 @@ async function loadFixtures() {
 }
 
 export function FixturesPage() {
+  const { t } = useTranslation();
   const { data, error, loading, reload } = useApi(loadFixtures, []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (!data || !data.rounds.length) return <Empty>Календар сезону ще не складено.</Empty>;
+  if (!data || !data.rounds.length) return <Empty>{t("fixtures.empty")}</Empty>;
 
   return (
     <div className="grid gap-8">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Календар</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("fixtures.title")}</h1>
         <p className="mt-1 text-muted">
-          {data.season.name}. Кожна команда грає з кожною один раз.
+          {t("fixtures.subtitle", { season: data.season.name })}
         </p>
       </div>
       {data.rounds.map(([round, matches]) => (
         <section key={round} className="grid gap-2" aria-labelledby={`round-${round}`}>
           <h2 id={`round-${round}`} className="text-base font-bold">
-            Тур {round}
+            {t("common.round", { round })}
           </h2>
           <ul className="panel p-1.5">
             {matches.map((match) => (

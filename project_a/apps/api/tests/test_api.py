@@ -164,3 +164,20 @@ def test_player_applies_to_team_once(api, user):
 
     mine = api.get(url)
     assert [m["team"] for m in mine.data] == [team.pk]
+
+
+@pytest.mark.parametrize(
+    ("language", "message"),
+    [
+        ("uk", "Ви вже подали заявку в цю команду."),
+        ("en", "You have already applied to this team."),
+    ],
+)
+def test_api_errors_follow_accept_language(api, user, language, message):
+    team = TeamFactory()
+    api.force_authenticate(user)
+    url = reverse("api:my-memberships")
+    api.post(url, {"team": team.pk})
+    response = api.post(url, {"team": team.pk}, HTTP_ACCEPT_LANGUAGE=language)
+    assert response.status_code == 400
+    assert response.data["team"] == [message]

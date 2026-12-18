@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { leagueApi } from "../api/endpoints";
@@ -19,10 +20,11 @@ async function loadHome() {
 }
 
 export function HomePage() {
+  const { t } = useTranslation();
   const { data, error, loading, reload } = useApi(loadHome, []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (!data) return <Empty>Сезон ще не створено. Організатор додає його в адмінці.</Empty>;
+  if (!data) return <Empty>{t("home.noSeason")}</Empty>;
 
   const featured = featuredMatch(data.matches);
   const isUpcoming = featured?.status === "scheduled";
@@ -30,28 +32,27 @@ export function HomePage() {
   return (
     <div className="grid gap-10">
       {featured && (
-        <Scoreboard match={featured} title={isUpcoming ? "Наступний матч" : "Останній матч"} />
+        <Scoreboard match={featured} title={isUpcoming ? t("home.next") : t("home.last")} />
       )}
 
       <div className="grid gap-10 lg:grid-cols-[1fr_17rem]">
         <section className="grid content-start gap-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-2xl font-bold sm:text-3xl">Таблиця</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">{t("home.title")}</h1>
             <p className="text-muted">{data.season.name}</p>
           </div>
           {data.standings.length ? (
             <StandingsTable rows={data.standings} matches={data.matches} />
           ) : (
-            <Empty>У сезоні ще немає команд.</Empty>
+            <Empty>{t("home.noTeams")}</Empty>
           )}
           <p className="text-sm text-muted">
-            За перемогу 3 очки, за нічию 1. При рівності очок вище команда з кращою різницею
-            м'ячів, потім з більшою кількістю забитих.
+            {t("home.rules")}
           </p>
         </section>
 
         <aside className="grid content-start gap-4">
-          <h2 className="text-lg font-bold">Бомбардири</h2>
+          <h2 className="text-lg font-bold">{t("home.scorers")}</h2>
           {data.scorers.length ? (
             <ol className="panel divide-y divide-line">
               {data.scorers.slice(0, 5).map((scorer, i) => (
@@ -63,10 +64,10 @@ export function HomePage() {
               ))}
             </ol>
           ) : (
-            <Empty>Ще ніхто не забив.</Empty>
+            <Empty>{t("home.noGoals")}</Empty>
           )}
           <Link to="/scorers" className="text-sm font-medium text-turf hover:underline">
-            Усі бомбардири
+            {t("home.allScorers")}
           </Link>
         </aside>
       </div>

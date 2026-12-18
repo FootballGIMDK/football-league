@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 
 import { authApi } from "../api/endpoints";
@@ -35,6 +36,7 @@ function loadGoogleScript(): Promise<void> {
  * Hidden when the backend has no GOOGLE_CLIENT_ID configured.
  */
 export function GoogleButton({ onCredential }: { onCredential: (credential: string) => void }) {
+  const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [clientId, setClientId] = useState<string | null>(null);
   const callback = useRef(onCredential);
@@ -62,7 +64,7 @@ export function GoogleButton({ onCredential }: { onCredential: (credential: stri
           size: "large",
           shape: "pill",
           text: "continue_with",
-          locale: "uk",
+          locale: i18n.resolvedLanguage,
           width: 300,
         });
       })
@@ -70,7 +72,8 @@ export function GoogleButton({ onCredential }: { onCredential: (credential: stri
     return () => {
       cancelled = true;
     };
-  }, [clientId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientId, i18n.resolvedLanguage]);
 
   if (!clientId) return null;
   return (
@@ -78,7 +81,7 @@ export function GoogleButton({ onCredential }: { onCredential: (credential: stri
       <div ref={ref} className="min-h-11" />
       <div className="flex items-center gap-3 text-sm text-muted">
         <span className="h-px flex-1 bg-line" />
-        або з логіном і паролем
+        {t("auth.orPassword")}
         <span className="h-px flex-1 bg-line" />
       </div>
     </div>

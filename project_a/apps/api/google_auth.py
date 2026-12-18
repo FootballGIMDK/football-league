@@ -13,6 +13,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
+from django.utils.translation import gettext as _
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework import permissions, serializers, status
@@ -68,7 +69,7 @@ class GoogleLoginView(APIView):
     def post(self, request: Request) -> Response:
         if not settings.GOOGLE_CLIENT_ID:
             return Response(
-                {"detail": "Google sign-in is not configured."},
+                {"detail": _("Google sign-in is not configured.")},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         serializer = GoogleLoginSerializer(data=request.data)
@@ -76,15 +77,17 @@ class GoogleLoginView(APIView):
         try:
             claims = verify_google_token(serializer.validated_data["credential"])
         except ValueError:
-            return Response({"detail": "Invalid Google token."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": _("Invalid Google token.")}, status=status.HTTP_400_BAD_REQUEST
+            )
         if not claims.get("email") or not claims.get("email_verified"):
             return Response(
-                {"detail": "Google account email is not verified."},
+                {"detail": _("Google account email is not verified.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         user, created = get_or_create_google_user(claims)
         if not user.is_active:
-            return Response({"detail": "Account is disabled."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": _("Account is disabled.")}, status=status.HTTP_403_FORBIDDEN)
         refresh = RefreshToken.for_user(user)
         return Response(
             {"access": str(refresh.access_token), "refresh": str(refresh), "created": created},

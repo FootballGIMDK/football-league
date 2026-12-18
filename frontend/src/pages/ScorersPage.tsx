@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { leagueApi } from "../api/endpoints";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
-import { POSITION_LABEL, playerName } from "../lib/football";
+import { playerName } from "../lib/football";
 
 async function loadScorers() {
   const season = await leagueApi.activeSeason();
@@ -10,16 +11,17 @@ async function loadScorers() {
 }
 
 export function ScorersPage() {
+  const { t } = useTranslation();
   const { data, error, loading, reload } = useApi(loadScorers, []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (!data?.scorers.length) return <Empty>Ще ніхто не забив у цьому сезоні.</Empty>;
+  if (!data?.scorers.length) return <Empty>{t("scorers.empty")}</Empty>;
 
   const best = data.scorers[0].goal_count;
   return (
     <div className="grid max-w-3xl gap-6">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Бомбардири</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("scorers.title")}</h1>
         <p className="mt-1 text-muted">{data.season.name}</p>
       </div>
       <ol className="grid gap-2">
@@ -31,7 +33,7 @@ export function ScorersPage() {
                 {playerName(scorer)}
                 {scorer.position && (
                   <span className="ml-2 text-sm font-normal text-muted">
-                    {POSITION_LABEL[scorer.position]}
+                    {t(`position.${scorer.position}`)}
                   </span>
                 )}
               </span>

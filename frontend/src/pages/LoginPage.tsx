@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -9,6 +10,7 @@ import { ErrorBox } from "../components/States";
 import { startSession } from "../lib/session";
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? "/me";
@@ -39,11 +41,11 @@ export function LoginPage() {
 
   return (
     <AuthCard
-      title="Вхід"
+      title={t("auth.loginTitle")}
       aside={
         <>
-          <p className="font-display text-2xl font-bold">Повертайтесь на поле</p>
-          <p className="text-chalk/80">Ваші заявки в команди й профіль гравця чекають у кабінеті.</p>
+          <p className="font-display text-2xl font-bold">{t("auth.loginHeadline")}</p>
+          <p className="text-chalk/80">{t("auth.loginText")}</p>
         </>
       }
     >
@@ -55,21 +57,21 @@ export function LoginPage() {
       {error && <ErrorBox message={error} />}
       <form onSubmit={onSubmit} className="grid gap-4">
         <label className="field">
-          Логін
+          {t("auth.username")}
           <input name="username" autoComplete="username" required />
         </label>
         <label className="field">
-          Пароль
+          {t("auth.password")}
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
         <button className="btn" disabled={busy}>
-          {busy ? "Входимо…" : "Увійти"}
+          {busy ? t("auth.loggingIn") : t("auth.loginButton")}
         </button>
       </form>
       <p className="text-sm text-muted">
-        Ще немає акаунта?{" "}
+        {t("auth.noAccount")}{" "}
         <Link to="/register" className="font-medium text-turf hover:underline">
-          Зареєструватися
+          {t("auth.registerLink")}
         </Link>
       </p>
     </AuthCard>

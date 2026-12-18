@@ -67,3 +67,17 @@ describe("API client", () => {
     expect(errorMessage(error)).toBe("team: You have already applied to this team.");
   });
 });
+
+it("sends the interface language to the backend", async () => {
+  const i18n = (await import("../i18n")).default;
+  await i18n.changeLanguage("en");
+  let language: unknown;
+  await api.get("/seasons/", {
+    adapter: async (config) => {
+      language = config.headers["Accept-Language"];
+      return { data: {}, status: 200, statusText: "OK", headers: {}, config };
+    },
+  });
+  expect(language).toBe("en");
+  await i18n.changeLanguage("uk");
+});

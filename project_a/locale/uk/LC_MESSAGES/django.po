@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:31+0200\n"
+"POT-Creation-Date: 2026-12-18 22:46+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,27 @@ msgstr ""
 "11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
 "100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
 "(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+
+#: apps/api/google_auth.py:72
+msgid "Google sign-in is not configured."
+msgstr "Вхід через Google не налаштовано."
+
+#: apps/api/google_auth.py:81
+msgid "Invalid Google token."
+msgstr "Недійсний токен Google."
+
+#: apps/api/google_auth.py:85
+msgid "Google account email is not verified."
+msgstr "Email акаунта Google не підтверджено."
+
+#: apps/api/google_auth.py:90
+msgid "Account is disabled."
+msgstr "Акаунт вимкнено."
+
+#: apps/api/serializers.py:117
+msgid "You have already applied to this team."
+msgstr "Ви вже подали заявку в цю команду."
+
 #: apps/league/admin.py:52
 msgid "active players"
 msgstr "активні гравці"

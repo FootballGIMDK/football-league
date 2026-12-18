@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import type { Match, StandingRow } from "../api/types";
@@ -6,22 +7,24 @@ import { Crest } from "./Crest";
 import { FormPills } from "./FormPills";
 
 export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches: Match[] }) {
+  const { t } = useTranslation();
+  const head = (key: string) => ({ title: t(`table.${key}_title`), children: t(`table.${key}`) });
   return (
     <div className="overflow-x-auto rounded-box border border-line bg-white">
       <table className="tabular w-full min-w-[40rem] text-sm">
-        <caption className="sr-only">Турнірна таблиця</caption>
+        <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
           <tr className="border-b border-line text-left text-muted">
             <th scope="col" className="w-12 py-3 pl-4 font-medium">#</th>
-            <th scope="col" className="py-3 font-medium">Команда</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Ігри">І</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Перемоги">В</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Нічиї">Н</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Поразки">П</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Забито і пропущено">М'ячі</th>
-            <th scope="col" className="w-11 py-3 text-center font-medium" title="Різниця м'ячів">Р</th>
-            <th scope="col" className="py-3 font-medium">Форма</th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium">Очки</th>
+            <th scope="col" className="py-3 font-medium">{t("table.team")}</th>
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("P")} />
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("W")} />
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("D")} />
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("L")} />
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("goals")} />
+            <th scope="col" className="w-11 py-3 text-center font-medium" {...head("GD")} />
+            <th scope="col" className="py-3 font-medium">{t("table.form")}</th>
+            <th scope="col" className="py-3 pr-4 text-right font-medium">{t("table.points")}</th>
           </tr>
         </thead>
         <tbody>
