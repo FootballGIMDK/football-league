@@ -2,6 +2,42 @@
 {% load i18n %}
 
 {% block content %}
+{% if not season %}
   <h1>{% translate "Football League" %}</h1>
-  <p class="lead">{% translate "Standings, fixtures and results are coming in the next lesson." %}</p>
+  <p class="lead">{% translate "No seasons yet." %}</p>
+{% else %}
+  <h1 class="h3">{{ season }}</h1>
+  {% include "league/_season_picker.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h2 class="h5">{% translate "Standings" %}</h2>
+      <table class="table table-sm table-striped align-middle">
+        <thead><tr>
+          <th>#</th><th>{% translate "Team" %}</th>
+          <th title="{% translate 'Played' %}">P</th><th>W</th><th>D</th><th>L</th>
+          <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+        </tr></thead>
+        <tbody>
+        {% for row in standings %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><a href="{% url 'league:team_detail' row.team.slug %}">{{ row.team }}</a></td>
+            <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.drawn }}</td><td>{{ row.lost }}</td>
+            <td>{{ row.goals_for }}</td><td>{{ row.goals_against }}</td><td>{{ row.goal_difference }}</td>
+            <td class="fw-bold">{{ row.points }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-lg-4">
+      <h2 class="h5">{% translate "Upcoming" %}</h2>
+      <table class="table table-sm">{% for match in upcoming %}{% include "league/_match_row.html" %}{% empty %}<tr><td>{% translate "No matches." %}</td></tr>{% endfor %}</table>
+      <h2 class="h5">{% translate "Latest results" %}</h2>
+      <table class="table table-sm">{% for match in results %}{% include "league/_match_row.html" %}{% empty %}<tr><td>{% translate "No matches." %}</td></tr>{% endfor %}</table>
+      <h2 class="h5">{% translate "Top scorers" %}</h2>
+      <ol>{% for player in top_scorers %}<li>{{ player }} — {{ player.goal_count }}</li>{% endfor %}</ol>
+    </div>
+  </div>
+{% endif %}
 {% endblock %}

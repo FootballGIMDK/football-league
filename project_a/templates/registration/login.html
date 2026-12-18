@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Log in" %}{% endblock %}
+{% block content %}
+  <div class="col-md-5">
+    <h1 class="h3">{% translate "Log in" %}</h1>
+    <form method="post">
+      {% include "_form.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary">{% translate "Log in" %}</button>
+    </form>
+  </div>
+{% endblock %}

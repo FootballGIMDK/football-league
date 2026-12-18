@@ -13,10 +13,13 @@ def health(request):
 urlpatterns = [
     path("health/", health, name="health"),
     path("i18n/", include("django.conf.urls.i18n")),
+    path("api/v1/", include("apps.api.urls")),
 ]
 
 urlpatterns += i18n_patterns(
     path("admin/", admin.site.urls),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/", include("apps.users.urls")),
     path("", include("apps.league.urls")),
 )
 

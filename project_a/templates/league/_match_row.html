@@ -1,0 +1,10 @@
+<tr>
+  <td class="text-muted small">{{ match.kickoff|date:"d.m H:i" }}</td>
+  <td class="text-end"><a href="{% url 'league:team_detail' match.home_team.slug %}">{{ match.home_team }}</a></td>
+  <td class="text-center fw-bold">
+    <a href="{% url 'league:match_detail' match.pk %}">
+      {% if match.is_finished %}{{ match.home_score }} : {{ match.away_score }}{% else %}– : –{% endif %}
+    </a>
+  </td>
+  <td><a href="{% url 'league:team_detail' match.away_team.slug %}">{{ match.away_team }}</a></td>
+</tr>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Fixtures" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% translate "Fixtures" %}{% if season %} — {{ season }}{% endif %}</h1>
+  {% include "league/_season_picker.html" %}
+  {% for number, matches in rounds %}
+    <h2 class="h6 mt-3">{% translate "Round" %} {{ number }}</h2>
+    <table class="table table-sm">{% for match in matches %}{% include "league/_match_row.html" %}{% endfor %}</table>
+  {% empty %}
+    <p>{% translate "No matches." %}</p>
+  {% endfor %}
+{% endblock %}

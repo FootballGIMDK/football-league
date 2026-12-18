@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ match }}{% endblock %}
+{% block content %}
+  <p class="text-muted">{{ match.season }} · {% translate "Round" %} {{ match.round }} · {{ match.kickoff|date:"d.m.Y H:i" }}{% if match.venue %} · {{ match.venue }}{% endif %}</p>
+  <h1 class="h3">
+    <a href="{% url 'league:team_detail' match.home_team.slug %}">{{ match.home_team }}</a>
+    {% if match.is_finished %}{{ match.home_score }} : {{ match.away_score }}{% else %}– : –{% endif %}
+    <a href="{% url 'league:team_detail' match.away_team.slug %}">{{ match.away_team }}</a>
+  </h1>
+  <p><span class="badge bg-secondary">{{ match.get_status_display }}</span></p>
+  {% if goals %}
+    <h2 class="h5">{% translate "Goals" %}</h2>
+    <ul>{% for goal in goals %}<li>{{ goal.minute }}' — {{ goal.scorer }} ({{ goal.team }})</li>{% endfor %}</ul>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if seasons|length > 1 %}
+<form method="get" class="d-inline-block mb-3">
+  <select name="season" class="form-select form-select-sm" onchange="this.form.submit()">
+    {% for s in seasons %}<option value="{{ s.pk }}" {% if s == season %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+</form>
+{% endif %}

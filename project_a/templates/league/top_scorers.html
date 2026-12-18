@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Top scorers" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% translate "Top scorers" %}{% if season %} — {{ season }}{% endif %}</h1>
+  {% include "league/_season_picker.html" %}
+  <table class="table table-sm">
+    {% for player in scorers %}
+      <tr><td>{{ forloop.counter }}</td><td>{{ player }}</td><td class="fw-bold">{{ player.goal_count }}</td></tr>
+    {% empty %}<tr><td>{% translate "No goals yet." %}</td></tr>{% endfor %}
+  </table>
+{% endblock %}

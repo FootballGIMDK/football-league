@@ -6,8 +6,9 @@ from apps.users.models import User
 class UserFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = User
-        skip_postgeneration_save = True
 
     username = factory.Sequence(lambda n: f"user{n}")
     email = factory.LazyAttribute(lambda o: f"{o.username}@example.com")
-    password = factory.PostGenerationMethodCall("set_password", "pass12345")
+    # Password() hashes the value before saving (a post-generation set_password()
+    # would leave the hash unsaved).
+    password = factory.django.Password("pass12345")

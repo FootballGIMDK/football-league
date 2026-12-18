@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ team }}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% if team.logo %}<img src="{{ team.logo.url }}" alt="" height="48">{% endif %} {{ team }}</h1>
+  <p>{% translate "Captain" %}: {{ team.captain }}</p>
+  <div class="row g-4">
+    <div class="col-md-5">
+      <h2 class="h5">{% translate "Squad" %}</h2>
+      <table class="table table-sm">
+        {% for m in team.active_memberships %}
+          <tr><td>{{ m.number|default:"" }}</td><td>{{ m.player }}</td><td>{{ m.player.get_position_display }}</td></tr>
+        {% empty %}<tr><td>{% translate "No players yet." %}</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="col-md-7">
+      <h2 class="h5">{% translate "Matches" %}</h2>
+      <table class="table table-sm">{% for match in matches %}{% include "league/_match_row.html" %}{% empty %}<tr><td>{% translate "No matches." %}</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+{% endblock %}
