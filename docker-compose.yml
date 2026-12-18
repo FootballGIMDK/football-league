@@ -2,9 +2,9 @@ services:
   db_a:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-bookstore}
-      POSTGRES_USER: ${POSTGRES_USER:-bookstore}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookstore}
+      POSTGRES_DB: ${POSTGRES_DB:-league}
+      POSTGRES_USER: ${POSTGRES_USER:-league}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-league}
     volumes:
       - postgres_a_data:/var/lib/postgresql/data
     healthcheck:
@@ -25,7 +25,7 @@ services:
     build: ./project_a
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-bookstore}:${POSTGRES_PASSWORD:-bookstore}@db_a:5432/${POSTGRES_DB:-bookstore}
+      DATABASE_URL: postgres://${POSTGRES_USER:-league}:${POSTGRES_PASSWORD:-league}@db_a:5432/${POSTGRES_DB:-league}
       REDIS_URL: redis://redis:6379/0
     volumes:
       - static_a:/app/staticfiles

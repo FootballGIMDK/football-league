@@ -23,7 +23,7 @@ DJANGO_APPS = [
 ]
 LOCAL_APPS = [
     "apps.users",
-    "apps.catalog",
+    "apps.league",
 ]
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
