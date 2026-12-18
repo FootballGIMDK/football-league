@@ -1,6 +1,11 @@
 #!/bin/sh
 set -e
 
+# Celery workers share the image but must not migrate in parallel with the web.
+if [ "$1" = "celery" ]; then
+    exec "$@"
+fi
+
 echo "Applying migrations..."
 python manage.py migrate --noinput
 

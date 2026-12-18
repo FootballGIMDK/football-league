@@ -1,33 +1,75 @@
 # Football League — фінальний проєкт Python Pro with AI
 
 Сайт аматорської футбольної ліги: сезони, команди, склади, календар, результати,
-турнірна таблиця і бомбардири. Є веб-інтерфейс, адмінка для організаторів і REST API.
+турнірна таблиця й бомбардири. Проєкт складається з двох Django-сервісів, які
+спілкуються через REST API:
+
+- **ProjectA (`project_a/`)** — основний сайт ліги: веб-інтерфейс, адмінка, REST API, JWT.
+- **ProjectB (`project_b/`)** — сервіс аналітики. Отримує результати зіграних матчів
+  від ProjectA і рахує статистику: голи за матч, відсоток перемог удома й у гостях,
+  статистику команд.
+
+## Архітектура
+
+```mermaid
+flowchart LR
+    user([Браузер / API-клієнт]) --> nginx[NGINX]
+    nginx -->|/static, /media| files[(static / media)]
+    nginx --> webA[ProjectA<br/>Django + Gunicorn]
+    webA --> dbA[(PostgreSQL<br/>league)]
+    webA -->|кеш, черга| redis[(Redis)]
+    redis --> workerA[Celery worker A]
+    workerA -->|POST /api/v1/results/<br/>X-Service-Token| webB[ProjectB<br/>Analytics API]
+    webA -->|GET /api/v1/stats/...<br/>timeout + fallback| webB
+    webB --> dbB[(PostgreSQL<br/>analytics)]
+    webB -->|кеш, черга| redis
+    redis --> workerB[Celery worker B]
+    webA -.->|помилки| sentry[(Sentry)]
+    webB -.-> sentry
+```
+
+Як результат матчу потрапляє в аналітику:
+1. Організатор у адмінці чи через API ставить матчу статус «Завершено».
+2. Спрацьовує сигнал `post_save`. Він робить дві речі:
+   - скидає кеш турнірної таблиці;
+   - після коміту транзакції (`transaction.on_commit`) ставить у чергу Celery-задачу `push_match_result`.
+3. Worker надсилає результат у ProjectB. Якщо ProjectB недоступний (таймаут або 5xx),
+   задача повторюється з експоненційною затримкою, до 8 разів. Відповідь 4xx не повторюється,
+   а записується в лог як помилка. Повтор безпечний, бо ProjectB робить upsert за id матчу.
+4. ProjectB зберігає результат, і його Celery-задача перераховує закешовану статистику.
+5. Сторінка «Аналітика» в ProjectA запитує ProjectB з таймаутом і кешує відповідь на 60 секунд.
+   Якщо ProjectB лежить, сторінка все одно відкривається, а замість даних показує попередження.
 
 ## Можливості
 
-- **Публічні сторінки:** турнірна таблиця, календар по турах, команди зі складами,
-  сторінка матчу з голами, бомбардири. Мови: українська та англійська (`/uk/`, `/en/`).
+- **Публічні сторінки:**
+  - турнірна таблиця, календар по турах, команди зі складами;
+  - матч із голами, бомбардири, аналітика;
+  - українська й англійська (`/uk/`, `/en/`), переклади в `locale/uk`.
 - **Користувачі:** Custom User (`AbstractUser` + позиція, номер, телефон, фото),
-  реєстрація, логін/логаут, профіль.
-- **Ролі (групи з data migration):**
-  - Players: кожен новий користувач, додається сигналом `post_save`.
-  - Captains: капітани команд.
-  - Organizers: керують лігою в адмінці та через API (права add/change/delete).
-- **Адмінка:** inline-и, фільтри, пошук, `list_select_related`, дія «Approve».
-- **REST API `/api/v1/`:**
-  - DRF + JWT (simplejwt) + Swagger (`/api/v1/docs/`);
-  - фільтри (django-filter), пошук, сортування, пагінація, throttling.
+  реєстрація, логін, логаут, профіль.
+- **Ролі (групи створюються data migration):**
+  - Players: кожен новий користувач, додається сигналом;
+  - Captains: капітани команд;
+  - Organizers: керують лігою (права add/change/delete).
+- **CBV з наслідуванням:** власний `SeasonMixin`, `LoginRequiredMixin`, `DetailView` за slug.
+- **REST API ProjectA `/api/v1/`:**
+  - JWT (simplejwt), Swagger на `/api/v1/docs/`;
+  - django-filter, пошук, сортування, пагінація, throttling.
+- **Кеш (Redis):** турнірна таблиця з інвалідацією через сигнали, відповіді ProjectB,
+  статистика в ProjectB.
+- **Celery:** відправка результатів у ProjectB (retry + backoff), перерахунок статистики в ProjectB.
 - **Цілісність даних:**
-  - на рівні БД: `CheckConstraint`, `UniqueConstraint` (зокрема умовний),
-    `on_delete=PROTECT`;
-  - на рівні моделей: `clean()`, який викликається і в адмінці, і в API.
+  - у БД: `CheckConstraint`, `UniqueConstraint` (зокрема умовний), `PROTECT`;
+  - у моделях: `clean()`, який викликається і в адмінці, і в API.
 
 ## Стек
 
-Python 3.12 · Django 5.2 · DRF · PostgreSQL 16 · Redis 7 · Gunicorn · WhiteNoise ·
-Docker Compose · pytest + factory-boy · ruff · GitHub Actions · Render
+Python 3.12 · Django 5.2 · DRF · simplejwt · drf-spectacular · PostgreSQL 16 · Redis 7 ·
+Celery 5 · Gunicorn · NGINX · WhiteNoise · Sentry · Docker Compose · pytest · ruff ·
+GitHub Actions · Render
 
-## Швидкий старт (Docker)
+## Швидкий старт (Docker Compose)
 
 ```bash
 cp .env.example .env
@@ -36,50 +78,59 @@ docker compose exec web_a python manage.py seed_league      # демо-дані
 docker compose exec web_a python manage.py createsuperuser
 ```
 
+Піднімаються 8 контейнерів:
+- nginx;
+- web_a + worker_a;
+- web_b + worker_b;
+- db_a, db_b (кожен сервіс має свою базу);
+- redis.
+
 | Що | URL |
 |---|---|
-| Сайт | http://localhost:8000/uk/ |
+| Сайт (через NGINX) | http://localhost:8000/uk/ |
 | Адмінка | http://localhost:8000/uk/admin/ |
-| Swagger | http://localhost:8000/api/v1/docs/ |
-| Health check | http://localhost:8000/health/ |
+| Swagger ProjectA | http://localhost:8000/api/v1/docs/ |
+| Swagger ProjectB | http://localhost:8001/api/v1/docs/ |
+| Health check | `/health/` в обох сервісах |
 
-`seed_league` створює 8 команд, 64 гравців (пароль `player12345`), сезон і
-28 матчів за круговою системою. Частина матчів уже зіграна, з голами.
+`seed_league` створює:
+- 8 команд і 64 гравців (пароль `player12345`);
+- сезон із 28 матчами за круговою системою.
+
+Частина матчів уже зіграна, і їхні результати автоматично йдуть у ProjectB. Якщо треба
+надіслати всі результати ще раз: `docker compose exec web_a python manage.py sync_analytics`.
 
 ## Локальна розробка без Docker
 
-Без `DATABASE_URL` проєкт використовує SQLite.
+Без `DATABASE_URL` використовується SQLite. Без `REDIS_URL` кеш живе в пам'яті,
+а Celery-задачі не виконуються.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -r project_a/requirements-dev.txt
-cd project_a
-../.venv/bin/python manage.py migrate
-../.venv/bin/python manage.py seed_league
+.venv/bin/pip install -r project_a/requirements-dev.txt -r project_b/requirements-dev.txt
+cd project_a && ../.venv/bin/python manage.py migrate && ../.venv/bin/python manage.py seed_league
 ../.venv/bin/python manage.py runserver
 ```
 
 ## Тести та лінтер
 
 ```bash
-cd project_a && ../.venv/bin/pytest          # 62 тести, coverage ~98%
+cd project_a && ../.venv/bin/pytest      # 74 тести: unit, integration (A→B з mock), API
+cd project_b && ../.venv/bin/pytest      # 8 тестів API аналітики
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
+Покриття коду ~98%.
+
 CI (`.github/workflows/ci.yml`) на кожен push запускає:
 - ruff;
-- pytest на PostgreSQL;
+- тести обох сервісів на PostgreSQL (покриття не нижче 70%);
 - перевірку, що немає незгенерованих міграцій;
-- збірку Docker-образу.
+- збірку обох Docker-образів.
 
-## API коротко
+## API
 
-```bash
-# отримати токени
-curl -X POST localhost:8000/api/v1/auth/token/ -d "username=player_1&password=player12345"
-# захищений endpoint
-curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
-```
+**ProjectA** (`/api/v1/`):
 
 | Endpoint | Що |
 |---|---|
@@ -90,31 +141,60 @@ curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
 | `/matches/?season=&status=&round=&team=<slug>` | матчі з фільтрами |
 | `/goals/` | голи |
 
-Читати може будь-хто. Змінювати можуть лише користувачі з правами моделі, тобто група
-Organizers (`DjangoModelPermissionsOrAnonReadOnly`).
+Читати може будь-хто, змінювати лише група Organizers (`DjangoModelPermissionsOrAnonReadOnly`).
+
+```bash
+curl -X POST localhost:8000/api/v1/auth/token/ -d "username=player_1&password=player12345"
+curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
+```
+
+**ProjectB** (`/api/v1/`):
+
+| Endpoint | Що |
+|---|---|
+| `POST /results/` | прийняти результат (лише з заголовком `X-Service-Token`, ідемпотентно) |
+| `GET /results/` | отримані результати |
+| `GET /stats/summary/?season=` | підсумки: голи, середні значення, % перемог |
+| `GET /stats/teams/?season=` | статистика команд |
 
 ## Деплой (Render)
 
-У корені лежить `render.yaml` (Blueprint), який описує Docker web service і PostgreSQL.
-1. Render → **New → Blueprint** → вибрати цей репозиторій.
-2. Ввести `DJANGO_SUPERUSER_PASSWORD`.
+`render.yaml` — це Blueprint, який описує:
+- обидва сервіси;
+- PostgreSQL (ProjectB використовує окрему схему `analytics`);
+- Redis (Key Value).
 
-Під час старту контейнер робить таке:
+1. Render → **New → Blueprint** → вибрати цей репозиторій.
+2. Ввести `DJANGO_SUPERUSER_PASSWORD` (і за бажанням `SENTRY_DSN`).
+
+На безкоштовному тарифі немає окремих background workers, тому там Celery worker
+запускається в тому ж контейнері, що й Gunicorn (`RUN_CELERY_IN_WEB=1`, див. `start-web.sh`).
+
+Під час старту контейнер:
 - застосовує міграції;
 - збирає статику;
 - створює адміна;
-- заповнює демо-дані, якщо база порожня.
+- заповнює демо-дані.
+
+## Моніторинг
+
+Задай `SENTRY_DSN`, і помилки обох сервісів підуть у Sentry. Логи пишуться в stdout:
+запити Gunicorn, відправка результатів, повтори задач.
 
 ## Структура
 
 ```
+nginx/nginx.conf         reverse proxy, роздача static/media
 project_a/
-├── config/settings/     base / development / production / test
+├── config/              settings base/development/production/test, celery.py
 ├── apps/users/          Custom User, сигнал, реєстрація і профіль
-├── apps/league/         моделі ліги, адмінка, selectors (таблиця), views, seed_league
-│   ├── services.py      генерація календаря (round robin)
-│   └── selectors.py     запити на читання: таблиця, бомбардири
+├── apps/league/         моделі, адмінка, views, selectors (таблиця + кеш),
+│                        services (round robin), analytics_client, tasks, signals
 ├── apps/api/            DRF: serializers, viewsets, filters, JWT, Swagger
+├── locale/uk/           переклади
 └── templates/           Bootstrap 5
-docs/DEFENCE.md          питання до захисту з відповідями
+project_b/
+├── config/              settings, celery.py
+└── apps/analytics/      MatchResult, stats (кеш), tasks, API з токеном сервісу
+render.yaml              деплой
 ```

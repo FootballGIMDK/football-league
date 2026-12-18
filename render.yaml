@@ -1,5 +1,5 @@
-# Render Blueprint: one Docker web service + a managed PostgreSQL.
-# Render dashboard -> New -> Blueprint -> pick this repo.
+# Render Blueprint: Render dashboard -> New -> Blueprint -> pick this repo.
+# ProjectA (league) + ProjectB (analytics), one PostgreSQL, one Redis (Key Value).
 services:
   - type: web
     name: football-league
@@ -21,6 +21,20 @@ services:
         fromDatabase:
           name: football-league-db
           property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: football-league-redis
+          property: connectionString
+      - key: RUN_CELERY_IN_WEB
+        value: "1"
+      - key: ANALYTICS_URL
+        value: https://football-league-analytics.onrender.com
+      - key: ANALYTICS_SERVICE_TOKEN
+        fromService:
+          type: web
+          name: football-league-analytics
+          envVarKey: ANALYTICS_SERVICE_TOKEN
       - key: SEED_DEMO_DATA
         value: "1"
       - key: DJANGO_SUPERUSER_USERNAME
@@ -29,6 +43,41 @@ services:
         value: admin@example.com
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false # entered by hand in the dashboard, never stored in git
+      - key: SENTRY_DSN
+        sync: false # optional
+
+  - type: web
+    name: football-league-analytics
+    runtime: docker
+    plan: free
+    dockerfilePath: ./project_b/Dockerfile
+    dockerContext: ./project_b
+    healthCheckPath: /health/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: football-league-db
+          property: connectionString
+      - key: DB_SCHEMA
+        value: analytics
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: football-league-redis
+          property: connectionString
+      - key: RUN_CELERY_IN_WEB
+        value: "1"
+      - key: ANALYTICS_SERVICE_TOKEN
+        generateValue: true
+
+  - type: keyvalue
+    name: football-league-redis
+    plan: free
+    ipAllowList: [] # reachable only from our services
 
 databases:
   - name: football-league-db
