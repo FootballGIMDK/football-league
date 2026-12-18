@@ -34,6 +34,20 @@ class MeView(generics.RetrieveUpdateAPIView):
         return self.request.user  # type: ignore[return-value]
 
 
+class MyMembershipsView(generics.ListCreateAPIView):
+    """GET: my teams and requests. POST {"team": id}: apply to join a team (status pending)."""
+
+    serializer_class = serializers.MyMembershipSerializer
+    permission_classes = (permissions.IsAuthenticated,)
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[Membership]:
+        return Membership.objects.filter(player=self.request.user).select_related("team")
+
+    def perform_create(self, serializer: serializers.MyMembershipSerializer) -> None:
+        serializer.save(player=self.request.user, status=Membership.Status.PENDING)
+
+
 class SeasonViewSet(viewsets.ModelViewSet):
     queryset = Season.objects.all()
     serializer_class = serializers.SeasonSerializer

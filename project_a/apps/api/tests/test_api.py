@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from apps.league.models import Match
 from apps.league.tests.factories import (
+    GoalFactory,
     MatchFactory,
     SeasonEntryFactory,
     SeasonFactory,
@@ -134,3 +135,32 @@ def test_match_filter_by_team(api, season_with_teams):
 def test_schema_and_docs(api):
     assert api.get(reverse("api:schema")).status_code == 200
     assert api.get(reverse("api:docs")).status_code == 200
+
+
+def test_match_detail_includes_goals(api):
+    goal = GoalFactory()
+    response = api.get(reverse("api:match-detail", args=[goal.match_id]))
+    assert response.status_code == 200
+    assert response.data["goals"][0]["minute"] == goal.minute
+    assert response.data["goals"][0]["scorer"]["username"] == goal.scorer.username
+
+
+def test_my_memberships_requires_auth(api):
+    assert api.get(reverse("api:my-memberships")).status_code == 401
+
+
+def test_player_applies_to_team_once(api, user):
+    team = TeamFactory()
+    api.force_authenticate(user)
+    url = reverse("api:my-memberships")
+
+    created = api.post(url, {"team": team.pk})
+    assert created.status_code == 201
+    assert created.data["status"] == "pending"
+    assert created.data["team_detail"]["slug"] == team.slug
+
+    again = api.post(url, {"team": team.pk})
+    assert again.status_code == 400
+
+    mine = api.get(url)
+    assert [m["team"] for m in mine.data] == [team.pk]

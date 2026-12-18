@@ -100,9 +100,37 @@ class MembershipSerializer(serializers.ModelSerializer):
         fields = ("id", "player", "number", "status")
 
 
+class MyMembershipSerializer(serializers.ModelSerializer):
+    """A player's own request to join a team. The captain/organizer accepts it later."""
+
+    team_detail = TeamShortSerializer(source="team", read_only=True)
+
+    class Meta:
+        model = Membership
+        fields = ("id", "team", "team_detail", "number", "status", "joined_at")
+        read_only_fields = ("status", "joined_at")
+
+    def validate_team(self, team: Team) -> Team:
+        player = self.context["request"].user
+        if Membership.objects.filter(player=player, team=team).exists():
+            raise serializers.ValidationError("You have already applied to this team.")
+        return team
+
+
+class MatchGoalSerializer(serializers.ModelSerializer):
+    """A goal inside a match: who scored, for which team and when."""
+
+    scorer = PlayerSerializer(read_only=True)
+
+    class Meta:
+        model = Goal
+        fields = ("id", "team", "scorer", "minute")
+
+
 class MatchSerializer(ModelCleanMixin, serializers.ModelSerializer):
     home_team_detail = TeamShortSerializer(source="home_team", read_only=True)
     away_team_detail = TeamShortSerializer(source="away_team", read_only=True)
+    goals = MatchGoalSerializer(many=True, read_only=True)
 
     class Meta:
         model = Match
@@ -119,6 +147,7 @@ class MatchSerializer(ModelCleanMixin, serializers.ModelSerializer):
             "home_score",
             "away_score",
             "status",
+            "goals",
         )
 
 

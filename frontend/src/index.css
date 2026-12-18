@@ -1,0 +1,113 @@
+@import "@fontsource-variable/onest";
+@import "@fontsource/unbounded/500.css";
+@import "@fontsource/unbounded/700.css";
+@import "@fontsource/unbounded/900.css";
+@import "tailwindcss";
+
+/* Design tokens: a Sunday-league pitch. Turf green, chalk lines, referee cards. */
+@theme {
+  --color-turf: #1e6b45;
+  --color-turf-deep: #154e33;
+  --color-turf-soft: #e3eee6;
+  --color-chalk: #f4f7f1;
+  --color-ink: #14231b;
+  --color-muted: #5e6e64;
+  --color-line: #d3ddd4;
+  --color-card-yellow: #f3c33b;
+  --color-card-red: #d8452f;
+
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-display: "Unbounded", "Onest Variable", sans-serif;
+
+  --radius-panel: 1.75rem;
+  --radius-box: 1.125rem;
+}
+
+@layer base {
+  html {
+    background: var(--color-chalk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.55;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-card-yellow);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* One orchestrated moment: the score on the turf panel counts in. */
+@keyframes score-in {
+  from { opacity: 0; transform: translateY(0.35em) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.score-in { animation: score-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .score-in { animation: none; }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-turf);
+    color: var(--color-chalk);
+    padding: 0.7rem 1.4rem;
+    font-weight: 600;
+    transition: background-color 150ms;
+  }
+  .btn:hover { background: var(--color-turf-deep); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    padding: 0.5rem 1.1rem;
+    font-weight: 500;
+    background: white;
+  }
+  .btn-ghost:hover { border-color: var(--color-turf); color: var(--color-turf); }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .field input, .field select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: white;
+    padding: 0.65rem 0.85rem;
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--color-turf);
+    box-shadow: 0 0 0 3px rgb(30 107 69 / 0.18);
+  }
+  .panel {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-box);
+    background: white;
+  }
+}

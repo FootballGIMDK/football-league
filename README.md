@@ -13,6 +13,8 @@
 
 ```mermaid
 flowchart LR
+    spa([React SPA<br/>Vite + TS]) -->|/api| front[NGINX frontend]
+    front --> webA
     user([Браузер / API-клієнт]) --> nginx[NGINX]
     nginx -->|/static, /media| files[(static / media)]
     nginx --> webA[ProjectA<br/>Django + Gunicorn]
@@ -56,6 +58,16 @@ flowchart LR
 - **REST API ProjectA `/api/v1/`:**
   - JWT (simplejwt), Swagger на `/api/v1/docs/`;
   - django-filter, пошук, сортування, пагінація, throttling.
+- **React SPA (`frontend/`):**
+  - Vite + TypeScript + React Router, власний дизайн на Tailwind CSS (шрифти Unbounded і Onest);
+  - сторінки: таблиця з формою команд, календар, команди, матч із хронологією голів,
+    бомбардири, вхід і реєстрація, кабінет гравця, заявка в команду (вибір → підтвердження → готово);
+  - стан авторизації в Zustand (токени зберігаються в localStorage);
+  - API-шар на axios: interceptor додає `Bearer`-токен, а на 401 один раз оновлює access
+    через refresh-токен і повторює запит;
+  - вхід через Google: кнопка Google Identity Services → `POST /api/v1/auth/google/`,
+    бекенд перевіряє ID-токен і видає наш JWT;
+  - production-збірка роздається NGINX у власному контейнері, `/api` проксіюється на web_a.
 - **Кеш (Redis):** турнірна таблиця з інвалідацією через сигнали, відповіді ProjectB,
   статистика в ProjectB.
 - **Celery:** відправка результатів у ProjectB (retry + backoff), перерахунок статистики в ProjectB.
@@ -67,7 +79,8 @@ flowchart LR
 
 Python 3.12 · Django 5.2 · DRF · simplejwt · drf-spectacular · PostgreSQL 16 · Redis 7 ·
 Celery 5 · Gunicorn · NGINX · WhiteNoise · Sentry · Docker Compose · pytest · ruff ·
-GitHub Actions · Render
+GitHub Actions · Render · React 19 · TypeScript · Vite · React Router · Zustand · axios ·
+Tailwind CSS 4 · Vitest · Vercel
 
 ## Швидкий старт (Docker Compose)
 
@@ -78,7 +91,8 @@ docker compose exec web_a python manage.py seed_league      # демо-дані
 docker compose exec web_a python manage.py createsuperuser
 ```
 
-Піднімаються 8 контейнерів:
+Піднімаються 9 контейнерів:
+- frontend (React SPA у NGINX);
 - nginx;
 - web_a + worker_a;
 - web_b + worker_b;
@@ -87,7 +101,8 @@ docker compose exec web_a python manage.py createsuperuser
 
 | Що | URL |
 |---|---|
-| Сайт (через NGINX) | http://localhost:8000/uk/ |
+| React SPA | http://localhost:3000/ |
+| Сайт на шаблонах Django (через NGINX) | http://localhost:8000/uk/ |
 | Адмінка | http://localhost:8000/uk/admin/ |
 | Swagger ProjectA | http://localhost:8000/api/v1/docs/ |
 | Swagger ProjectB | http://localhost:8001/api/v1/docs/ |
@@ -112,10 +127,26 @@ cd project_a && ../.venv/bin/python manage.py migrate && ../.venv/bin/python man
 ../.venv/bin/python manage.py runserver
 ```
 
+Розробка фронтенду з гарячим перезавантаженням (API береться з Docker на :8000):
+
+```bash
+cd frontend && npm install && npm run dev      # http://localhost:5173
+```
+
+### Вхід через Google
+
+1. Google Cloud Console → APIs & Services → Credentials → **Create OAuth client ID** → Web application.
+2. Authorized JavaScript origins: `http://localhost:5173`, `http://localhost:3000`
+   і адреса продакшен-фронтенду.
+3. Client ID записати в `.env` як `GOOGLE_CLIENT_ID=...` і перезапустити web_a.
+
+Без `GOOGLE_CLIENT_ID` кнопка Google просто не показується.
+
 ## Тести та лінтер
 
 ```bash
-cd project_a && ../.venv/bin/pytest      # 74 тести: unit, integration (A→B з mock), API
+cd project_a && ../.venv/bin/pytest      # 83 тести: unit, integration (A→B з mock), API, Google
+cd frontend && npm test                  # 14 тестів Vitest: interceptor, store, утиліти, таблиця
 cd project_b && ../.venv/bin/pytest      # 8 тестів API аналітики
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
@@ -126,7 +157,8 @@ CI (`.github/workflows/ci.yml`) на кожен push запускає:
 - ruff;
 - тести обох сервісів на PostgreSQL (покриття не нижче 70%);
 - перевірку, що немає незгенерованих міграцій;
-- збірку обох Docker-образів.
+- typecheck, тести й збірку фронтенду;
+- збірку трьох Docker-образів.
 
 ## API
 
@@ -135,7 +167,10 @@ CI (`.github/workflows/ci.yml`) на кожен push запускає:
 | Endpoint | Що |
 |---|---|
 | `POST /auth/register/`, `/auth/token/`, `/auth/token/refresh/` | реєстрація, JWT |
+| `POST /auth/google/` | вхід через Google: ID-токен Google → наш JWT |
+| `GET /auth/config/` | публічні налаштування для SPA (Google client ID) |
 | `GET/PATCH /me/` | мій профіль |
+| `GET/POST /me/memberships/` | мої команди / заявка в команду (статус pending) |
 | `/seasons/`, `/seasons/{id}/standings/`, `/seasons/{id}/top-scorers/` | сезони, таблиця, бомбардири |
 | `/teams/`, `/teams/{slug}/players/` | команди, склад |
 | `/matches/?season=&status=&round=&team=<slug>` | матчі з фільтрами |
@@ -176,6 +211,11 @@ curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
 - створює адміна;
 - заповнює демо-дані.
 
+### Фронтенд (Vercel)
+
+`frontend/vercel.json`: Vercel збирає SPA, а запити `/api/*` переписує (rewrite) на бекенд
+на Render. Браузер бачить один домен, тому CORS не потрібен.
+
 ## Моніторинг
 
 Задай `SENTRY_DSN`, і помилки обох сервісів підуть у Sentry. Логи пишуться в stdout:
@@ -193,6 +233,12 @@ project_a/
 ├── apps/api/            DRF: serializers, viewsets, filters, JWT, Swagger
 ├── locale/uk/           переклади
 └── templates/           Bootstrap 5
+frontend/
+├── src/api/             axios-клієнт з interceptors, типи, ендпоінти
+├── src/store/           Zustand (авторизація)
+├── src/pages/           сторінки SPA, src/components/ — спільні компоненти
+├── Dockerfile           Node build → NGINX
+└── vercel.json          деплой на Vercel
 project_b/
 ├── config/              settings, celery.py
 └── apps/analytics/      MatchResult, stats (кеш), tasks, API з токеном сервісу

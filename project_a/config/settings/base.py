@@ -95,6 +95,9 @@ CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
 ANALYTICS_URL = env("ANALYTICS_URL", default="http://localhost:8001")
 ANALYTICS_SERVICE_TOKEN = env("ANALYTICS_SERVICE_TOKEN", default="dev-service-token")
 
+# Sign in with Google (OAuth client ID from Google Cloud Console). Empty = button hidden.
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+
 # Sentry: error monitoring, on only when SENTRY_DSN is set.
 SENTRY_DSN = env("SENTRY_DSN", default="")
 if SENTRY_DSN:
@@ -151,7 +154,8 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ),
-    "DEFAULT_THROTTLE_RATES": {"anon": "100/hour", "user": "1000/hour"},
+    # The SPA makes several API calls per page, so the limits are per-hour but generous.
+    "DEFAULT_THROTTLE_RATES": {"anon": "1000/hour", "user": "2000/hour"},
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

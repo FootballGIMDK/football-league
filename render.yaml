@@ -45,6 +45,8 @@ services:
         sync: false # entered by hand in the dashboard, never stored in git
       - key: SENTRY_DSN
         sync: false # optional
+      - key: GOOGLE_CLIENT_ID
+        sync: false # optional: Google sign-in for the SPA
 
   - type: web
     name: football-league-analytics

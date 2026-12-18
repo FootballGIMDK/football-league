@@ -97,6 +97,15 @@ services:
     <<: *web_b
     command: celery -A config worker -l info -Q analytics --concurrency 1
 
+  # React SPA: built by Node, served by NGINX, proxies /api to web_a.
+  frontend:
+    build: ./frontend
+    depends_on:
+      web_a:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
   nginx:
     image: nginx:1.27-alpine
     ports:
