@@ -46,3 +46,8 @@ def test_team_detail_no_n_plus_one(client, seeded, django_assert_max_num_queries
     # 8 players in the squad, but the number of queries does not depend on it.
     with django_assert_max_num_queries(5):
         client.get(reverse("league:team_detail", args=[team.slug]))
+
+
+def test_pages_are_translated(client, seeded):
+    assert "Турнірна таблиця" in client.get("/uk/").content.decode()
+    assert "Standings" in client.get("/en/").content.decode()

@@ -83,6 +83,24 @@ if REDIS_URL:
     }
 else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+CACHES["default"]["KEY_PREFIX"] = "league"
+
+# Celery: Redis is the broker. Without Redis (quick local run) tasks go to an
+# in-memory transport and are simply not executed.
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_TASK_DEFAULT_QUEUE = "league"  # ProjectB uses its own queue in the same Redis
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=False)
+
+# ProjectB (analytics service).
+ANALYTICS_URL = env("ANALYTICS_URL", default="http://localhost:8001")
+ANALYTICS_SERVICE_TOKEN = env("ANALYTICS_SERVICE_TOKEN", default="dev-service-token")
+
+# Sentry: error monitoring, on only when SENTRY_DSN is set.
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(dsn=SENTRY_DSN, traces_sample_rate=0.1, send_default_pii=False)
 
 AUTH_USER_MODEL = "users.User"
 LOGIN_URL = "login"

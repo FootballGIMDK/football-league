@@ -6,6 +6,7 @@ so the same logic (and the same number of SQL queries) is used everywhere.
 
 from dataclasses import dataclass
 
+from django.core.cache import cache
 from django.db.models import Count, F, Q, QuerySet, Sum
 
 from apps.users.models import User
@@ -49,7 +50,21 @@ def _side_totals(season: Season, side: str, other: str) -> QuerySet:
     )
 
 
+def standings_cache_key(season_id: int) -> str:
+    return f"standings:{season_id}"
+
+
 def get_standings(season: Season) -> list[StandingRow]:
+    """Cached league table. Signals drop the cache when a match or entry changes."""
+    key = standings_cache_key(season.pk)
+    rows = cache.get(key)
+    if rows is None:
+        rows = calculate_standings(season)
+        cache.set(key, rows, timeout=60 * 60)
+    return rows
+
+
+def calculate_standings(season: Season) -> list[StandingRow]:
     """League table: 3 points for a win, 1 for a draw.
 
     Only finished matches count. Ties are broken by goal difference,

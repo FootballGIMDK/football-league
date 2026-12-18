@@ -3,12 +3,13 @@
 from itertools import groupby
 from typing import Any
 
+from django.core.cache import cache
 from django.db.models import Prefetch, QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.generic import DetailView, ListView, TemplateView
 
-from . import selectors
+from . import analytics_client, selectors
 from .models import Match, Membership, Season, Team
 
 
@@ -111,4 +112,30 @@ class TopScorersView(SeasonMixin, TemplateView):
         context["seasons"] = Season.objects.all()
         if season:
             context["scorers"] = selectors.get_top_scorers(season, limit=20)
+        return context
+
+
+class AnalyticsView(SeasonMixin, TemplateView):
+    """Statistics from ProjectB. If the service is down the page still opens."""
+
+    template_name = "league/analytics.html"
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        season = self.get_season()
+        context["season"] = season
+        context["seasons"] = Season.objects.all()
+        if season:
+            key = f"analytics:{season.pk}"
+            data = cache.get(key)
+            if data is None:
+                try:
+                    data = {
+                        "summary": analytics_client.get_summary(season.name),
+                        "teams": analytics_client.get_team_stats(season.name),
+                    }
+                    cache.set(key, data, timeout=60)
+                except analytics_client.AnalyticsError:
+                    data = None
+            context["analytics"] = data
         return context
