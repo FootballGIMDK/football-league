@@ -1,0 +1,455 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 13:31+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+"11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+"100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || "
+"(n % 100 >=11 && n % 100 <=14 )) ? 2: 3);\n"
+#: apps/league/admin.py:52
+msgid "active players"
+msgstr "активні гравці"
+
+#: apps/league/admin.py:67
+msgid "Approve selected requests"
+msgstr "Схвалити вибрані заявки"
+
+#: apps/league/admin.py:72
+#, python-format
+msgid "Approved: %(count)d"
+msgstr "Схвалено: %(count)d"
+
+#: apps/league/admin.py:92
+msgid "score"
+msgstr "рахунок"
+
+#: apps/league/models.py:14 apps/league/models.py:45
+msgid "name"
+msgstr "назва"
+
+#: apps/league/models.py:15
+msgid "start date"
+msgstr "дата початку"
+
+#: apps/league/models.py:16
+msgid "end date"
+msgstr "дата завершення"
+
+#: apps/league/models.py:18
+msgid "entry fee"
+msgstr "внесок"
+
+#: apps/league/models.py:24
+msgid "active"
+msgstr "активний"
+
+#: apps/league/models.py:26 apps/league/models.py:65
+msgid "teams"
+msgstr "команди"
+
+#: apps/league/models.py:31 apps/league/models.py:124 apps/league/models.py:156
+msgid "season"
+msgstr "сезон"
+
+#: apps/league/models.py:32
+msgid "seasons"
+msgstr "сезони"
+
+#: apps/league/models.py:46
+msgid "slug"
+msgstr "slug"
+
+#: apps/league/models.py:49 templates/league/team_list.html:10
+msgid "captain"
+msgstr "капітан"
+
+#: apps/league/models.py:53
+msgid "logo"
+msgstr "логотип"
+
+#: apps/league/models.py:58
+msgid "players"
+msgstr "гравці"
+
+#: apps/league/models.py:60 apps/league/models.py:136
+msgid "created at"
+msgstr "створено"
+
+#: apps/league/models.py:64 apps/league/models.py:86 apps/league/models.py:127
+#: apps/league/models.py:222
+msgid "team"
+msgstr "команда"
+
+#: apps/league/models.py:75
+msgid "Pending"
+msgstr "Очікує"
+
+#: apps/league/models.py:76
+msgid "Active"
+msgstr "Активний"
+
+#: apps/league/models.py:77
+msgid "Rejected"
+msgstr "Відхилено"
+
+#: apps/league/models.py:81
+msgid "player"
+msgstr "гравець"
+
+#: apps/league/models.py:89
+msgid "shirt number"
+msgstr "номер"
+
+#: apps/league/models.py:95 apps/league/models.py:170
+msgid "status"
+msgstr "статус"
+
+#: apps/league/models.py:97
+msgid "joined at"
+msgstr "дата вступу"
+
+#: apps/league/models.py:101
+msgid "membership"
+msgstr "членство"
+
+#: apps/league/models.py:102
+msgid "memberships"
+msgstr "членства"
+
+#: apps/league/models.py:120
+msgid "Unpaid"
+msgstr "Не оплачено"
+
+#: apps/league/models.py:121
+msgid "Paid"
+msgstr "Оплачено"
+
+#: apps/league/models.py:130
+msgid "payment status"
+msgstr "статус оплати"
+
+#: apps/league/models.py:135
+msgid "paid at"
+msgstr "дата оплати"
+
+#: apps/league/models.py:139
+msgid "season entry"
+msgstr "заявка на сезон"
+
+#: apps/league/models.py:140
+msgid "season entries"
+msgstr "заявки на сезон"
+
+#: apps/league/models.py:151
+msgid "Scheduled"
+msgstr "Заплановано"
+
+#: apps/league/models.py:152
+msgid "Finished"
+msgstr "Завершено"
+
+#: apps/league/models.py:153
+msgid "Cancelled"
+msgstr "Скасовано"
+
+#: apps/league/models.py:158
+msgid "round"
+msgstr "тур"
+
+#: apps/league/models.py:160
+msgid "home team"
+msgstr "господарі"
+
+#: apps/league/models.py:163
+msgid "away team"
+msgstr "гості"
+
+#: apps/league/models.py:165
+msgid "kickoff"
+msgstr "початок"
+
+#: apps/league/models.py:166
+msgid "venue"
+msgstr "стадіон"
+
+#: apps/league/models.py:167
+msgid "home score"
+msgstr "голи господарів"
+
+#: apps/league/models.py:168
+msgid "away score"
+msgstr "голи гостей"
+
+#: apps/league/models.py:175 apps/league/models.py:219
+msgid "match"
+msgstr "матч"
+
+#: apps/league/models.py:176
+msgid "matches"
+msgstr "матчі"
+
+#: apps/league/models.py:200
+msgid "A team cannot play against itself."
+msgstr "Команда не може грати сама з собою."
+
+#: apps/league/models.py:202
+msgid "A finished match needs both scores."
+msgstr "Для завершеного матчу потрібен рахунок обох команд."
+
+#: apps/league/models.py:212
+msgid "This team is not registered for the season."
+msgstr "Ця команда не заявлена на сезон."
+
+#: apps/league/models.py:226
+msgid "scorer"
+msgstr "автор голу"
+
+#: apps/league/models.py:231
+msgid "minute"
+msgstr "хвилина"
+
+#: apps/league/models.py:236
+msgid "goal"
+msgstr "гол"
+
+#: apps/league/models.py:237
+msgid "goals"
+msgstr "голи"
+
+#: apps/league/models.py:253
+msgid "This team does not play in the match."
+msgstr "Ця команда не грає в цьому матчі."
+
+#: apps/league/models.py:261
+msgid "The scorer is not an active player of this team."
+msgstr "Автор голу не є активним гравцем цієї команди."
+
+#: apps/users/admin.py:12
+msgid "Player"
+msgstr "Гравець"
+
+#: apps/users/models.py:15
+msgid "Goalkeeper"
+msgstr "Воротар"
+
+#: apps/users/models.py:16
+msgid "Defender"
+msgstr "Захисник"
+
+#: apps/users/models.py:17
+msgid "Midfielder"
+msgstr "Півзахисник"
+
+#: apps/users/models.py:18
+msgid "Forward"
+msgstr "Нападник"
+
+#: apps/users/models.py:20
+msgid "email address"
+msgstr "електронна пошта"
+
+#: apps/users/models.py:21
+msgid "phone"
+msgstr "телефон"
+
+#: apps/users/models.py:22
+msgid "position"
+msgstr "позиція"
+
+#: apps/users/models.py:24
+msgid "preferred number"
+msgstr "бажаний номер"
+
+#: apps/users/models.py:29
+msgid "photo"
+msgstr "фото"
+
+#: apps/users/models.py:32
+msgid "user"
+msgstr "користувач"
+
+#: apps/users/models.py:33
+msgid "users"
+msgstr "користувачі"
+
+#: apps/users/views.py:23
+msgid "Welcome to the league!"
+msgstr "Ласкаво просимо до ліги!"
+
+#: apps/users/views.py:42
+msgid "Profile saved."
+msgstr "Профіль збережено."
+
+#: templates/base.html:8 templates/base.html:15 templates/league/home.html:6
+msgid "Football League"
+msgstr "Футбольна ліга"
+
+#: templates/base.html:17 templates/league/fixtures.html:4
+#: templates/league/fixtures.html:6
+msgid "Fixtures"
+msgstr "Календар"
+
+#: templates/base.html:18 templates/league/team_list.html:4
+#: templates/league/team_list.html:6
+msgid "Teams"
+msgstr "Команди"
+
+#: templates/base.html:19 templates/league/home.html:38
+#: templates/league/top_scorers.html:4 templates/league/top_scorers.html:6
+msgid "Top scorers"
+msgstr "Бомбардири"
+
+#: templates/base.html:20 templates/league/analytics.html:4
+#: templates/league/analytics.html:6
+msgid "Analytics"
+msgstr "Аналітика"
+
+#: templates/base.html:26
+msgid "Admin"
+msgstr "Адмінка"
+
+#: templates/base.html:29
+msgid "Log out"
+msgstr "Вийти"
+
+#: templates/base.html:33 templates/registration/login.html:4
+#: templates/registration/login.html:7 templates/registration/login.html:11
+msgid "Log in"
+msgstr "Увійти"
+
+#: templates/base.html:34 templates/users/register.html:4
+#: templates/users/register.html:7 templates/users/register.html:10
+msgid "Register"
+msgstr "Реєстрація"
+
+#: templates/league/analytics.html:8
+msgid "Data from the analytics service (ProjectB)."
+msgstr "Дані з сервісу аналітики (ProjectB)."
+
+#: templates/league/analytics.html:10
+msgid "The analytics service is unavailable right now. Please try again later."
+msgstr "Сервіс аналітики зараз недоступний. Спробуйте пізніше."
+
+#: templates/league/analytics.html:14 templates/league/analytics.html:22
+#: templates/league/team_detail.html:18
+msgid "Matches"
+msgstr "Матчі"
+
+#: templates/league/analytics.html:15 templates/league/match_detail.html:14
+msgid "Goals"
+msgstr "Голи"
+
+#: templates/league/analytics.html:16
+msgid "Goals per match"
+msgstr "Голів за матч"
+
+#: templates/league/analytics.html:17
+#, python-format
+msgid "Home / draw / away, %%"
+msgstr "Господарі / нічия / гості, %%"
+
+#: templates/league/analytics.html:19
+msgid "Biggest win"
+msgstr "Найбільша перемога"
+
+#: templates/league/analytics.html:22 templates/league/home.html:16
+msgid "Team"
+msgstr "Команда"
+
+#: templates/league/analytics.html:22
+msgid "Scored"
+msgstr "Забито"
+
+#: templates/league/analytics.html:22
+msgid "Conceded"
+msgstr "Пропущено"
+
+#: templates/league/analytics.html:22
+msgid "Avg scored"
+msgstr "Забито в середньому"
+
+#: templates/league/analytics.html:22
+msgid "Clean sheets"
+msgstr "Сухі матчі"
+
+#: templates/league/fixtures.html:9 templates/league/match_detail.html:6
+msgid "Round"
+msgstr "Тур"
+
+#: templates/league/fixtures.html:12 templates/league/home.html:35
+#: templates/league/home.html:37 templates/league/team_detail.html:19
+msgid "No matches."
+msgstr "Матчів немає."
+
+#: templates/league/home.html:7
+msgid "No seasons yet."
+msgstr "Сезонів ще немає."
+
+#: templates/league/home.html:13
+msgid "Standings"
+msgstr "Турнірна таблиця"
+
+#: templates/league/home.html:17
+msgid "Played"
+msgstr "Зіграно"
+
+#: templates/league/home.html:34
+msgid "Upcoming"
+msgstr "Найближчі матчі"
+
+#: templates/league/home.html:36
+msgid "Latest results"
+msgstr "Останні результати"
+
+#: templates/league/team_detail.html:7
+msgid "Captain"
+msgstr "Капітан"
+
+#: templates/league/team_detail.html:10
+msgid "Squad"
+msgstr "Склад"
+
+#: templates/league/team_detail.html:14
+msgid "No players yet."
+msgstr "Гравців ще немає."
+
+#: templates/league/team_list.html:13
+msgid "No teams yet."
+msgstr "Команд ще немає."
+
+#: templates/league/top_scorers.html:11
+msgid "No goals yet."
+msgstr "Голів ще немає."
+
+#: templates/users/profile.html:4 templates/users/profile.html:8
+msgid "Profile"
+msgstr "Профіль"
+
+#: templates/users/profile.html:12
+msgid "Save"
+msgstr "Зберегти"
+
+#: templates/users/profile.html:16
+msgid "My teams"
+msgstr "Мої команди"
+
+#: templates/users/profile.html:20
+msgid "Not in a team yet."
+msgstr "Ще не в команді."
+
+#: templates/users/profile.html:22
+msgid "Groups"
+msgstr "Групи"
