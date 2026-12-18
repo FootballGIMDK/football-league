@@ -1,7 +1,7 @@
 import type { TeamShort } from "../api/types";
 import { initials, kitColors } from "../lib/football";
 
-const SIZES = { sm: "size-7 text-[10px]", md: "size-10 text-xs", lg: "size-20 text-xl" };
+const SIZES = { sm: "size-7 text-[10px]", md: "size-10 text-xs", lg: "size-14 text-base sm:size-20 sm:text-xl" };
 
 /** A round two-tone crest with the team's initials: half shirt colour, half shorts colour. */
 export function Crest({ team, size = "md" }: { team: TeamShort; size?: keyof typeof SIZES }) {

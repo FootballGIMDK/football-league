@@ -22,7 +22,7 @@ export function Scoreboard({ match, title }: { match: Match; title?: string }) {
       <div className="text-chalk/25">
         <PitchLines />
       </div>
-      <div className="relative grid gap-6 px-6 py-8 sm:px-10 sm:py-10">
+      <div className="relative grid gap-6 px-4 py-8 sm:px-10 sm:py-10">
         <p className="text-sm text-chalk/80">
           {title && <span className="font-semibold text-card-yellow">{title}. </span>}
           Тур {match.round}, {formatDay(match.kickoff)}
@@ -42,7 +42,7 @@ export function Scoreboard({ match, title }: { match: Match; title?: string }) {
           </Link>
           <Link
             to={`/matches/${match.id}`}
-            className="score-in tabular rounded-full bg-turf-deep/80 px-5 py-3 font-display text-4xl font-black ring-1 ring-chalk/20 hover:ring-card-yellow sm:px-8 sm:text-6xl"
+            className="score-in tabular rounded-full bg-turf-deep/80 px-4 py-2.5 font-display text-3xl font-black ring-1 ring-chalk/20 hover:ring-card-yellow sm:px-8 sm:text-6xl"
             aria-label={finished ? `Рахунок ${match.home_score}:${match.away_score}` : "Деталі матчу"}
           >
             {finished ? `${match.home_score}:${match.away_score}` : formatTime(match.kickoff)}
@@ -52,7 +52,7 @@ export function Scoreboard({ match, title }: { match: Match; title?: string }) {
             className="flex flex-col items-center gap-3 text-center hover:text-card-yellow sm:flex-row sm:text-left"
           >
             <Crest team={away} size="lg" />
-            <span className="font-display text-base font-medium sm:text-xl">{away.name}</span>
+            <span className="font-display text-sm font-medium sm:text-xl">{away.name}</span>
           </Link>
         </div>
       </div>
