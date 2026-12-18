@@ -136,6 +136,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # Django REST Framework: JWT for API clients, session for the browsable API.
 REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "apps.api.exceptions.api_exception_handler",
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",

@@ -13,9 +13,11 @@ export function MatchRow({ match, highlightTeam }: { match: Match; highlightTeam
     <li>
       <Link
         to={`/matches/${match.id}`}
-        className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-box px-3 py-3 hover:bg-turf-soft sm:grid-cols-[7rem_1fr_auto_1fr]"
+        className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-box px-3 py-3 hover:bg-turf-soft sm:grid-cols-[9rem_1fr_auto_1fr]"
       >
-        <span className="hidden text-sm text-muted sm:block">{formatDay(match.kickoff)}</span>
+        <span className="col-span-3 whitespace-nowrap text-xs text-muted sm:col-span-1 sm:text-sm">
+          {formatDay(match.kickoff)}
+        </span>
         <span className={`flex items-center justify-end gap-2 text-right ${side(match.home_team)}`}>
           {match.home_team_detail.name}
           <Crest team={match.home_team_detail} size="sm" />

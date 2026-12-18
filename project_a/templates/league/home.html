@@ -14,8 +14,14 @@
       <table class="table table-sm table-striped align-middle">
         <thead><tr>
           <th>#</th><th>{% translate "Team" %}</th>
-          <th title="{% translate 'Played' %}">P</th><th>W</th><th>D</th><th>L</th>
-          <th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+          <th title="{% translate 'Played' %}">{% translate "P" context "played" %}</th>
+          <th title="{% translate 'Won' %}">{% translate "W" context "won" %}</th>
+          <th title="{% translate 'Drawn' %}">{% translate "D" context "drawn" %}</th>
+          <th title="{% translate 'Lost' %}">{% translate "L" context "lost" %}</th>
+          <th title="{% translate 'Goals for' %}">{% translate "GF" %}</th>
+          <th title="{% translate 'Goals against' %}">{% translate "GA" %}</th>
+          <th title="{% translate 'Goal difference' %}">{% translate "GD" %}</th>
+          <th>{% translate "Pts" %}</th>
         </tr></thead>
         <tbody>
         {% for row in standings %}

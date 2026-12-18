@@ -19,7 +19,7 @@
           <li><a href="{% url 'league:team_detail' m.team.slug %}">{{ m.team }}</a> — {{ m.get_status_display }}</li>
         {% empty %}<li>{% translate "Not in a team yet." %}</li>{% endfor %}
       </ul>
-      <p class="text-muted small">{% translate "Groups" %}: {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      <p class="text-muted small">{% translate "Groups" %}: {% for g in user.groups.all %}{% translate g.name %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
     </div>
   </div>
 {% endblock %}

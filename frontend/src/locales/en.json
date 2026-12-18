@@ -165,5 +165,17 @@
     "title": "This page does not exist",
     "text": "The address may be mistyped, or the team was renamed.",
     "back": "Back to the standings"
+  },
+  "fields": {
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "phone": "Phone",
+    "position": "Position",
+    "preferred_number": "Preferred number",
+    "number": "Number",
+    "team": "Team"
   }
 }

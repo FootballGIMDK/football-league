@@ -59,12 +59,41 @@ describe("API client", () => {
     refresh.mockRestore();
   });
 
-  it("turns DRF field errors into a readable message", () => {
+  it("shows every field error with the translated field name", () => {
     const error = new axios.AxiosError("400", "ERR", undefined, null, {
-      data: { team: ["You have already applied to this team."] },
+      data: {
+        username: ["Taken."],
+        password: ["Too short.", "Too common."],
+        non_field_errors: ["Check the form."],
+      },
       status: 400, statusText: "Bad Request", headers: {}, config: { headers: new axios.AxiosHeaders() },
     });
-    expect(errorMessage(error)).toBe("team: You have already applied to this team.");
+    expect(errorMessage(error)).toBe(
+      "Логін: Taken.\nПароль: Too short.\nПароль: Too common.\nCheck the form.",
+    );
+  });
+
+  it("repeats a public request without the token when the session is dead", async () => {
+    useAuth.getState().setTokens({ access: "old", refresh: "dead" });
+    const refresh = vi.spyOn(axios, "post").mockRejectedValue(new Error("expired"));
+    const sent: unknown[] = [];
+    const response = await api.get("/teams/", {
+      adapter: async (config) => {
+        sent.push(config.headers.Authorization);
+        if (config.headers.Authorization) {
+          return Promise.reject(
+            new axios.AxiosError("401", "ERR", config, null, {
+              data: {}, status: 401, statusText: "Unauthorized", headers: {}, config,
+            }),
+          );
+        }
+        return { data: ["public"], status: 200, statusText: "OK", headers: {}, config };
+      },
+    });
+    expect(response.data).toEqual(["public"]);
+    expect(sent).toEqual(["Bearer old", undefined]);
+    expect(useAuth.getState().access).toBeNull();
+    refresh.mockRestore();
   });
 });
 

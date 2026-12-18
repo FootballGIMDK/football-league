@@ -6,12 +6,14 @@ import { Scoreboard } from "../components/Scoreboard";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import { playerName } from "../lib/football";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function MatchPage() {
   const { t } = useTranslation();
   const id = Number(useParams().id);
-  const { data: match, error, loading, reload } = useApi(() => leagueApi.match(id), [id]);
+  const { data: match, error, notFound, loading, reload } = useApi(() => leagueApi.match(id), [id]);
   if (loading) return <Loading />;
+  if (notFound) return <NotFoundPage />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!match) return null;
 

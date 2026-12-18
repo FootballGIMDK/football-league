@@ -9,7 +9,8 @@ import { useAuth } from "../store/auth";
  * Request interceptor: adds "Authorization: Bearer <access>" when the user is logged in.
  * Response interceptor: on 401 it refreshes the access token once with the refresh token
  * and repeats the original request. Parallel 401s share one refresh call.
- * If the refresh token is also expired, the user is logged out.
+ * If the refresh token is also expired, the user is logged out and the request is sent
+ * once more without a token: public pages still load, private ones answer 401.
  */
 export const api = axios.create({ baseURL: "/api/v1", timeout: 15000 });
 
@@ -52,26 +53,30 @@ api.interceptors.response.use(
       const access = await refreshing;
       original.headers.Authorization = `Bearer ${access}`;
       return api(original);
-    } catch (refreshError) {
+    } catch {
       useAuth.getState().logout();
-      return Promise.reject(refreshError);
+      delete original.headers.Authorization;
+      return api(original);
     }
   },
 );
 
-/** Human-readable message from a DRF error response. */
+/**
+ * Human-readable message from a DRF error response: every error of every field,
+ * one per line, with the field's translated name ("Email: ...").
+ */
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) return i18n.t("common.offline");
     const data = error.response.data as Record<string, unknown> | undefined;
     if (data && typeof data === "object") {
       if (typeof data.detail === "string") return data.detail;
-      const first = Object.entries(data)[0];
-      if (first) {
-        const [field, value] = first;
-        const text = Array.isArray(value) ? value.join(" ") : String(value);
-        return field === "non_field_errors" ? text : `${field}: ${text}`;
-      }
+      const lines = Object.entries(data).flatMap(([field, value]) => {
+        const texts = Array.isArray(value) ? value.map(String) : [String(value)];
+        const label = i18n.t(`fields.${field}`, { defaultValue: "" });
+        return texts.map((text) => (label ? `${label}: ${text}` : text));
+      });
+      if (lines.length) return lines.join("\n");
     }
     return i18n.t("common.error", { status: error.response.status });
   }

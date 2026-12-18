@@ -14,6 +14,7 @@ from apps.league.tests.factories import (
     SeasonFactory,
     TeamFactory,
 )
+from apps.users.models import User
 from apps.users.tests.factories import UserFactory
 
 pytestmark = pytest.mark.django_db
@@ -181,3 +182,45 @@ def test_api_errors_follow_accept_language(api, user, language, message):
     response = api.post(url, {"team": team.pk}, HTTP_ACCEPT_LANGUAGE=language)
     assert response.status_code == 400
     assert response.data["team"] == [message]
+
+
+def test_register_rejects_email_in_other_case(api):
+    UserFactory(email="taken@example.com")
+    response = api.post(
+        reverse("api:register"),
+        {"username": "newbie", "email": "TAKEN@Example.com", "password": "Str0ng-pass-123"},
+    )
+    assert response.status_code == 400
+    assert "email" in response.data
+
+
+def test_register_stores_email_lowercase(api):
+    api.post(
+        reverse("api:register"),
+        {"username": "newbie", "email": "New@Example.com", "password": "Str0ng-pass-123"},
+    )
+    assert User.objects.get(username="newbie").email == "new@example.com"
+
+
+def test_register_rejects_password_like_username(api):
+    response = api.post(
+        reverse("api:register"),
+        {"username": "goalkeeper77", "email": "gk@example.com", "password": "goalkeeper77x"},
+    )
+    assert response.status_code == 400
+    assert "password" in response.data
+
+
+def test_profile_email_change_ignores_case_duplicates(api, user):
+    UserFactory(email="busy@example.com")
+    api.force_authenticate(user)
+    response = api.patch(reverse("api:me"), {"email": "BUSY@example.com"})
+    assert response.status_code == 400
+    assert api.patch(reverse("api:me"), {"email": user.email.upper()}).status_code == 200
+
+
+@pytest.mark.parametrize(("language", "message"), [("uk", "Не знайдено."), ("en", "Not found.")])
+def test_api_404_is_translated_and_hides_model_name(api, language, message):
+    response = api.get(reverse("api:team-detail", args=["nope"]), HTTP_ACCEPT_LANGUAGE=language)
+    assert response.status_code == 404
+    assert response.data["detail"] == message

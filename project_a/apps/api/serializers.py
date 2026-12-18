@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.league.models import Goal, Match, Membership, Season, Team
-from apps.users.models import User
+from apps.users.models import User, clean_unique_email
 
 
 class ModelCleanMixin:
@@ -53,6 +53,12 @@ class ProfileSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "username")
 
+    def validate_email(self, value: str) -> str:
+        try:
+            return clean_unique_email(value, self.instance)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, style={"input_type": "password"})
@@ -61,9 +67,21 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "username", "email", "password", "first_name", "last_name", "position")
 
-    def validate_password(self, value: str) -> str:
-        validate_password(value)  # the same AUTH_PASSWORD_VALIDATORS as the site
-        return value
+    def validate_email(self, value: str) -> str:
+        try:
+            return clean_unique_email(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        # The same AUTH_PASSWORD_VALIDATORS as the site. The validators get an unsaved
+        # user, so "password too similar to the username/email" works here too.
+        candidate = User(**{k: v for k, v in attrs.items() if k != "password"})
+        try:
+            validate_password(attrs["password"], candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages}) from exc
+        return attrs
 
     def create(self, validated_data: dict[str, Any]) -> User:
         # create_user hashes the password; never store it as plain text.

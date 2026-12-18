@@ -148,8 +148,8 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 ## Тести та лінтер
 
 ```bash
-cd project_a && ../.venv/bin/pytest      # 85 тестів: unit, integration (A→B з mock), API, Google
-cd frontend && npm test                  # 17 тестів Vitest: interceptor, store, i18n, утиліти, таблиця
+cd project_a && ../.venv/bin/pytest      # 92 тести: unit, integration (A→B з mock), API, Google
+cd frontend && npm test                  # 18 тестів Vitest: interceptor, store, i18n, утиліти, таблиця
 cd project_b && ../.venv/bin/pytest      # 8 тестів API аналітики
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import { errorMessage } from "../api/client";
 import { authApi } from "../api/endpoints";
@@ -8,12 +8,15 @@ import { AuthCard } from "../components/AuthCard";
 import { GoogleButton } from "../components/GoogleButton";
 import { ErrorBox } from "../components/States";
 import { startSession } from "../lib/session";
+import { useAuth } from "../store/auth";
 
 export function RegisterPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const loggedIn = useAuth((s) => Boolean(s.access));
+  useEffect(() => setError(null), [i18n.resolvedLanguage]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -36,6 +39,8 @@ export function RegisterPage() {
       await startSession(await authApi.login(form.username, form.password));
     });
   }
+
+  if (loggedIn && !busy) return <Navigate to="/me" replace />;
 
   return (
     <AuthCard

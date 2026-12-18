@@ -35,7 +35,7 @@ function LanguageSwitch() {
 }
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+  `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
     isActive ? "bg-ink text-chalk" : "text-ink hover:bg-turf-soft"
   }`;
 

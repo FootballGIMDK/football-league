@@ -38,3 +38,18 @@ def test_profile_update(client, user):
     assert response.status_code == 302
     user.refresh_from_db()
     assert user.first_name == "Andrii"
+
+
+def test_register_form_rejects_email_in_other_case(client):
+    User.objects.create_user("first", "taken@example.com", "Str0ng-pass-123")
+    response = client.post(
+        reverse("users:register"),
+        {
+            "username": "second",
+            "email": "Taken@Example.com",
+            "password1": "Str0ng-pass-123",
+            "password2": "Str0ng-pass-123",
+        },
+    )
+    assert response.status_code == 200
+    assert "email" in response.context["form"].errors

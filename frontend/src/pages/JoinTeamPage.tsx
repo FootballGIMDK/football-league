@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { errorMessage } from "../api/client";
@@ -38,7 +38,8 @@ export function JoinTeamPage() {
   const team = selected ?? preselected ?? null;
   const step = done ? 2 : team ? 1 : 0;
 
-  async function submit() {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (!team) return;
     setBusy(true);
     setSubmitError(null);
@@ -97,7 +98,7 @@ export function JoinTeamPage() {
       )}
 
       {step === 1 && team && (
-        <div className="panel grid gap-6 p-6">
+        <form onSubmit={submit} className="panel grid gap-6 p-6">
           <div className="flex items-center gap-4">
             <Crest team={team} size="lg" />
             <div>
@@ -121,6 +122,7 @@ export function JoinTeamPage() {
               type="number"
               min={1}
               max={99}
+              step={1}
               value={number}
               placeholder={me.preferred_number ? String(me.preferred_number) : t("join.anyNumber")}
               onChange={(e) => setNumber(e.target.value)}
@@ -128,14 +130,14 @@ export function JoinTeamPage() {
           </label>
           {submitError && <ErrorBox message={submitError} />}
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="btn" onClick={submit} disabled={busy}>
+            <button type="submit" className="btn" disabled={busy}>
               {busy ? t("join.sending") : t("join.send")}
             </button>
             <button type="button" className="btn-ghost" onClick={() => setSelected(null)}>
               {t("join.other")}
             </button>
           </div>
-        </div>
+        </form>
       )}
 
       {step === 2 && done && (

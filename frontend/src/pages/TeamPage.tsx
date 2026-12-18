@@ -9,17 +9,20 @@ import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import { formGuide, playerName, resultFor } from "../lib/football";
 import { useAuth } from "../store/auth";
+import { NotFoundPage } from "./NotFoundPage";
 
 export function TeamPage() {
   const { t } = useTranslation();
   const { slug = "" } = useParams();
   const loggedIn = useAuth((s) => Boolean(s.access));
-  const { data, error, loading, reload } = useApi(
+  const me = useAuth((s) => s.user);
+  const { data, error, notFound, loading, reload } = useApi(
     () =>
       Promise.all([leagueApi.team(slug), leagueApi.players(slug), leagueApi.matches({ team: slug })]),
     [slug],
   );
   if (loading) return <Loading />;
+  if (notFound) return <NotFoundPage />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return null;
 
@@ -45,12 +48,16 @@ export function TeamPage() {
             {t("teams.form")} <FormPills results={formGuide(matches, team.id)} />
           </div>
         </div>
-        <Link
-          to={loggedIn ? `/me/join?team=${team.slug}` : "/login"}
-          className="btn ml-auto"
-        >
-          {t("teams.apply")}
-        </Link>
+        {!players.some((m) => m.player.id === me?.id) && (
+          <Link
+            to={loggedIn ? `/me/join?team=${team.slug}` : "/login"}
+            // After login the player comes straight back to this team's request.
+            state={loggedIn ? undefined : { from: `/me/join?team=${team.slug}` }}
+            className="btn ml-auto"
+          >
+            {t("teams.apply")}
+          </Link>
+        )}
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[20rem_1fr]">

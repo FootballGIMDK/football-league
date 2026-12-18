@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 22:46+0200\n"
+"POT-Creation-Date: 2026-12-18 23:01+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,7 +36,7 @@ msgstr "Email акаунта Google не підтверджено."
 msgid "Account is disabled."
 msgstr "Акаунт вимкнено."
 
-#: apps/api/serializers.py:117
+#: apps/api/serializers.py:135
 msgid "You have already applied to this team."
 msgstr "Ви вже подали заявку в цю команду."
 
@@ -262,49 +262,65 @@ msgstr "Автор голу не є активним гравцем цієї к�
 msgid "Player"
 msgstr "Гравець"
 
-#: apps/users/models.py:15
+#: apps/users/models.py:16
 msgid "Goalkeeper"
 msgstr "Воротар"
 
-#: apps/users/models.py:16
+#: apps/users/models.py:17
 msgid "Defender"
 msgstr "Захисник"
 
-#: apps/users/models.py:17
+#: apps/users/models.py:18
 msgid "Midfielder"
 msgstr "Півзахисник"
 
-#: apps/users/models.py:18
+#: apps/users/models.py:19
 msgid "Forward"
 msgstr "Нападник"
 
-#: apps/users/models.py:20
+#: apps/users/models.py:22
 msgid "email address"
 msgstr "електронна пошта"
 
-#: apps/users/models.py:21
+#: apps/users/models.py:24
+msgid "A player with this email already exists."
+msgstr "Гравець із таким email уже існує."
+
+#: apps/users/models.py:26
 msgid "phone"
 msgstr "телефон"
 
-#: apps/users/models.py:22
+#: apps/users/models.py:27
 msgid "position"
 msgstr "позиція"
 
-#: apps/users/models.py:24
+#: apps/users/models.py:29
 msgid "preferred number"
 msgstr "бажаний номер"
 
-#: apps/users/models.py:29
+#: apps/users/models.py:34
 msgid "photo"
 msgstr "фото"
 
-#: apps/users/models.py:32
+#: apps/users/models.py:37
 msgid "user"
 msgstr "користувач"
 
-#: apps/users/models.py:33
+#: apps/users/models.py:38
 msgid "users"
 msgstr "користувачі"
+
+#: apps/users/signals.py:11
+msgid "Players"
+msgstr "Гравці"
+
+#: apps/users/signals.py:11
+msgid "Captains"
+msgstr "Капітани"
+
+#: apps/users/signals.py:11
+msgid "Organizers"
+msgstr "Організатори"
 
 #: apps/users/views.py:23
 msgid "Welcome to the league!"
@@ -318,40 +334,44 @@ msgstr "Профіль збережено."
 msgid "Football League"
 msgstr "Футбольна ліга"
 
-#: templates/base.html:17 templates/league/fixtures.html:4
+#: templates/base.html:17
+msgid "Menu"
+msgstr "Меню"
+
+#: templates/base.html:22 templates/league/fixtures.html:4
 #: templates/league/fixtures.html:6
 msgid "Fixtures"
 msgstr "Календар"
 
-#: templates/base.html:18 templates/league/team_list.html:4
+#: templates/base.html:23 templates/league/team_list.html:4
 #: templates/league/team_list.html:6
 msgid "Teams"
 msgstr "Команди"
 
-#: templates/base.html:19 templates/league/home.html:38
+#: templates/base.html:24 templates/league/home.html:44
 #: templates/league/top_scorers.html:4 templates/league/top_scorers.html:6
 msgid "Top scorers"
 msgstr "Бомбардири"
 
-#: templates/base.html:20 templates/league/analytics.html:4
+#: templates/base.html:25 templates/league/analytics.html:4
 #: templates/league/analytics.html:6
 msgid "Analytics"
 msgstr "Аналітика"
 
-#: templates/base.html:26
+#: templates/base.html:31
 msgid "Admin"
 msgstr "Адмінка"
 
-#: templates/base.html:29
+#: templates/base.html:34
 msgid "Log out"
 msgstr "Вийти"
 
-#: templates/base.html:33 templates/registration/login.html:4
+#: templates/base.html:38 templates/registration/login.html:4
 #: templates/registration/login.html:7 templates/registration/login.html:11
 msgid "Log in"
 msgstr "Увійти"
 
-#: templates/base.html:34 templates/users/register.html:4
+#: templates/base.html:39 templates/users/register.html:4
 #: templates/users/register.html:7 templates/users/register.html:10
 msgid "Register"
 msgstr "Реєстрація"
@@ -410,8 +430,8 @@ msgstr "Сухі матчі"
 msgid "Round"
 msgstr "Тур"
 
-#: templates/league/fixtures.html:12 templates/league/home.html:35
-#: templates/league/home.html:37 templates/league/team_detail.html:19
+#: templates/league/fixtures.html:12 templates/league/home.html:41
+#: templates/league/home.html:43 templates/league/team_detail.html:19
 msgid "No matches."
 msgstr "Матчів немає."
 
@@ -427,11 +447,71 @@ msgstr "Турнірна таблиця"
 msgid "Played"
 msgstr "Зіграно"
 
-#: templates/league/home.html:34
+#: templates/league/home.html:17
+msgctxt "played"
+msgid "P"
+msgstr "І"
+
+#: templates/league/home.html:18
+msgid "Won"
+msgstr "Перемоги"
+
+#: templates/league/home.html:18
+msgctxt "won"
+msgid "W"
+msgstr "В"
+
+#: templates/league/home.html:19
+msgid "Drawn"
+msgstr "Нічиї"
+
+#: templates/league/home.html:19
+msgctxt "drawn"
+msgid "D"
+msgstr "Н"
+
+#: templates/league/home.html:20
+msgid "Lost"
+msgstr "Поразки"
+
+#: templates/league/home.html:20
+msgctxt "lost"
+msgid "L"
+msgstr "П"
+
+#: templates/league/home.html:21
+msgid "Goals for"
+msgstr "Забито"
+
+#: templates/league/home.html:21
+msgid "GF"
+msgstr "З"
+
+#: templates/league/home.html:22
+msgid "Goals against"
+msgstr "Пропущено"
+
+#: templates/league/home.html:22
+msgid "GA"
+msgstr "П"
+
+#: templates/league/home.html:23
+msgid "Goal difference"
+msgstr "Різниця м'ячів"
+
+#: templates/league/home.html:23
+msgid "GD"
+msgstr "Р"
+
+#: templates/league/home.html:24
+msgid "Pts"
+msgstr "О"
+
+#: templates/league/home.html:40
 msgid "Upcoming"
 msgstr "Найближчі матчі"
 
-#: templates/league/home.html:36
+#: templates/league/home.html:42
 msgid "Latest results"
 msgstr "Останні результати"
 

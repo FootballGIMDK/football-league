@@ -16,7 +16,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-box border border-card-red/40 bg-card-red/5 px-5 py-4">
       <span className="h-6 w-4 shrink-0 rounded-sm bg-card-red" aria-hidden="true" />
-      <p className="flex-1">{message}</p>
+      <p className="flex-1 whitespace-pre-line">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className="btn-ghost">
           {t("common.retry")}
