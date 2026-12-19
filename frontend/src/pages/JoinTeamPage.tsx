@@ -8,6 +8,7 @@ import type { MyMembership, Team } from "../api/types";
 import { Crest } from "../components/Crest";
 import { ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
+import { PageTitle } from "../components/PageTitle";
 import { playerName } from "../lib/football";
 
 const STEPS = ["join.step1", "join.step2", "join.step3"];
@@ -54,14 +55,14 @@ export function JoinTeamPage() {
 
   return (
     <div className="mx-auto grid max-w-3xl gap-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t("join.title")}</h1>
+      <PageTitle>{t("join.title")}</PageTitle>
 
-      <ol className="flex gap-2" aria-label={t("join.steps")}>
+      <ol className="flex gap-1.5 sm:gap-2" aria-label={t("join.steps")}>
         {STEPS.map((label, i) => (
           <li
             key={label}
             aria-current={i === step ? "step" : undefined}
-            className={`flex flex-1 items-center gap-2 rounded-box px-3 py-2 text-sm font-medium ${
+            className={`flex min-w-0 flex-1 items-center gap-1.5 rounded-box px-2 py-2 text-xs font-medium sm:gap-2 sm:px-3 sm:text-sm ${
               i === step ? "bg-ink text-chalk" : i < step ? "bg-bib-soft text-bib-deep" : "border border-line text-muted"
             }`}
           >
@@ -81,7 +82,7 @@ export function JoinTeamPage() {
                   type="button"
                   disabled={already}
                   onClick={() => setSelected(option)}
-                  className="panel flex w-full items-center gap-3 p-4 text-left enabled:hover:border-bib disabled:opacity-50"
+                  className="panel flex w-full items-center gap-3 p-4 text-left enabled:hover:shadow-[0_0_0_2px_var(--color-bib)] disabled:opacity-50"
                 >
                   <Crest team={option} />
                   <span className="grid flex-1">

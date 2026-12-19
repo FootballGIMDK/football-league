@@ -16,8 +16,11 @@ afterEach(async () => {
   await i18n.changeLanguage("uk");
 });
 
+// Plural forms differ by language (Ukrainian has one/few/many), so compare the base keys.
+const baseKeys = (obj: object) => [...new Set(keys(obj).map((k) => k.replace(/_(zero|one|two|few|many|other)$/, "")))].sort();
+
 it("has the same keys in Ukrainian and English", () => {
-  expect(keys(en).sort()).toEqual(keys(uk).sort());
+  expect(baseKeys(en)).toEqual(baseKeys(uk));
 });
 
 it("switches the interface language with the UK/EN buttons", async () => {

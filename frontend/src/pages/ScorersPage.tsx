@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { leagueApi } from "../api/endpoints";
+import { PageTitle } from "../components/PageTitle";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import { playerName } from "../lib/football";
@@ -20,14 +21,11 @@ export function ScorersPage() {
   const best = data.scorers[0].goal_count;
   return (
     <div className="grid max-w-3xl gap-6">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t("scorers.title")}</h1>
-        <p className="mt-1 text-muted">{data.season.name}</p>
-      </div>
-      <ol className="grid gap-2">
+      <PageTitle aside={data.season.name}>{t("scorers.title")}</PageTitle>
+      <ol className="panel divide-y divide-line">
         {data.scorers.map((scorer, i) => (
-          <li key={scorer.id} className="panel grid grid-cols-[2rem_1fr_auto] items-center gap-4 px-4 py-3">
-            <span className="font-display font-bold text-muted">{i + 1}</span>
+          <li key={scorer.id} className={`grid grid-cols-[2rem_1fr_auto] items-center gap-4 px-4 py-3.5 ${i === 0 ? "bg-bib-soft/60" : ""}`}>
+            <span className="font-display text-lg font-bold">{i + 1}</span>
             <span className="grid gap-1.5">
               <span className="font-medium">
                 {playerName(scorer)}
@@ -37,14 +35,14 @@ export function ScorersPage() {
                   </span>
                 )}
               </span>
-              <span className="h-1.5 rounded-full bg-bib-soft" aria-hidden="true">
+              <span className="h-1.5 bg-line/70" aria-hidden="true">
                 <span
-                  className="block h-full rounded-full bg-asphalt"
+                  className="block h-full bg-bib"
                   style={{ width: `${(scorer.goal_count / best) * 100}%` }}
                 />
               </span>
             </span>
-            <span className="font-display text-2xl font-black">{scorer.goal_count}</span>
+            <span className="tabular font-display text-3xl font-black">{scorer.goal_count}</span>
           </li>
         ))}
       </ol>

@@ -9,10 +9,11 @@ import { Crest } from "../components/Crest";
 import { Empty, ErrorBox, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import { POSITIONS } from "../lib/football";
+import { PageTitle } from "../components/PageTitle";
 import { useAuth } from "../store/auth";
 
 const STATUS_STYLE: Record<MyMembership["status"], string> = {
-  pending: "bg-paint/25 text-ink",
+  pending: "bg-paint text-asphalt",
   active: "bg-asphalt text-chalk",
   rejected: "bg-card-red/15 text-card-red",
 };
@@ -111,16 +112,13 @@ export function CabinetPage() {
 
   return (
     <div className="grid gap-10">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">
-          {profile.first_name ? t("cabinet.hello", { name: profile.first_name }) : t("cabinet.title")}
-        </h1>
-        <p className="mt-1 text-muted">{t("cabinet.login", { username: profile.username })}</p>
-      </div>
+      <PageTitle aside={t("cabinet.login", { username: profile.username })}>
+        {profile.first_name ? t("cabinet.hello", { name: profile.first_name }) : t("cabinet.title")}
+      </PageTitle>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
         <section className="grid content-start gap-3" aria-labelledby="profile">
-          <h2 id="profile" className="text-lg font-bold">
+          <h2 id="profile" className="text-xl">
             {t("cabinet.profile")}
           </h2>
           <ProfileForm profile={profile} />
@@ -128,7 +126,7 @@ export function CabinetPage() {
 
         <section className="grid content-start gap-3" aria-labelledby="my-teams">
           <div className="flex items-center justify-between">
-            <h2 id="my-teams" className="text-lg font-bold">
+            <h2 id="my-teams" className="text-xl">
               {t("cabinet.myTeams")}
             </h2>
             <Link to="/me/join" className="text-sm font-medium text-bib-deep hover:underline">

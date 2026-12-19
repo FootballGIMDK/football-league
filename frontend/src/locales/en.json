@@ -81,7 +81,9 @@
   "fixtures": {
     "title": "Fixtures",
     "subtitle": "{{season}}. Every team plays every other team once.",
-    "empty": "The season's fixtures are not out yet."
+    "empty": "The season's fixtures are not out yet.",
+    "rounds": "Rounds",
+    "next": "Next up"
   },
   "teams": {
     "title": "Teams",
@@ -92,7 +94,9 @@
     "squad": "Squad",
     "noSquad": "The captain has not accepted anyone yet.",
     "matches": "Matches",
-    "noMatches": "No matches yet."
+    "noMatches": "No matches yet.",
+    "count_one": "{{count}} team",
+    "count_other": "{{count}} teams"
   },
   "scorers": {
     "title": "Top scorers",

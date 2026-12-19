@@ -32,11 +32,11 @@ export function TeamPage() {
 
   return (
     <div className="grid gap-10">
-      <header className="flex flex-wrap items-center gap-6">
+      <header className="fence flex flex-wrap items-center gap-6 rounded-panel bg-asphalt px-5 py-7 text-chalk sm:px-10">
         <Crest team={team} size="lg" />
         <div className="grid gap-2">
-          <h1 className="text-3xl font-bold sm:text-4xl">{team.name}</h1>
-          <p className="text-muted">
+          <h1 className="text-3xl sm:text-5xl">{team.name}</h1>
+          <p className="text-chalk/75">
             {t("teams.summary", {
               captain: playerName(team.captain),
               won: count("W"),
@@ -53,7 +53,7 @@ export function TeamPage() {
             to={loggedIn ? `/me/join?team=${team.slug}` : "/login"}
             // After login the player comes straight back to this team's request.
             state={loggedIn ? undefined : { from: `/me/join?team=${team.slug}` }}
-            className="btn ml-auto"
+            className="ml-auto rounded-box bg-bib px-5 py-2.5 font-semibold text-asphalt hover:bg-paint"
           >
             {t("teams.apply")}
           </Link>
@@ -62,14 +62,14 @@ export function TeamPage() {
 
       <div className="grid gap-10 lg:grid-cols-[20rem_1fr]">
         <section className="grid content-start gap-3" aria-labelledby="squad">
-          <h2 id="squad" className="text-lg font-bold">
+          <h2 id="squad" className="text-xl">
             {t("teams.squad")}
           </h2>
           {players.length ? (
             <ul className="panel divide-y divide-line">
               {players.map((m) => (
                 <li key={m.id} className="flex items-center gap-4 px-4 py-3">
-                  <span className="w-8 text-right font-display text-xl font-black text-bib-deep">
+                  <span className="grid h-9 w-8 shrink-0 place-items-center rounded-[3px] bg-bib font-display text-base font-black text-asphalt tabular">
                     {m.number ?? "–"}
                   </span>
                   <span className="grid">
@@ -87,7 +87,7 @@ export function TeamPage() {
         </section>
 
         <section className="grid content-start gap-3" aria-labelledby="matches">
-          <h2 id="matches" className="text-lg font-bold">
+          <h2 id="matches" className="text-xl">
             {t("teams.matches")}
           </h2>
           {matches.length ? (

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { leagueApi } from "../api/endpoints";
+import { PageTitle } from "../components/PageTitle";
 import { Scoreboard } from "../components/Scoreboard";
 import { StandingsTable } from "../components/StandingsTable";
 import { Empty, ErrorBox, Loading } from "../components/States";
@@ -37,10 +38,7 @@ export function HomePage() {
 
       <div className="grid gap-10 lg:grid-cols-[1fr_17rem]">
         <section className="grid content-start gap-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-2xl font-bold sm:text-3xl">{t("home.title")}</h1>
-            <p className="text-muted">{data.season.name}</p>
-          </div>
+          <PageTitle aside={data.season.name}>{t("home.title")}</PageTitle>
           {data.standings.length ? (
             <StandingsTable rows={data.standings} matches={data.matches} />
           ) : (
@@ -52,14 +50,14 @@ export function HomePage() {
         </section>
 
         <aside className="grid content-start gap-4">
-          <h2 className="text-lg font-bold">{t("home.scorers")}</h2>
+          <h2 className="border-b-2 border-asphalt pb-3 text-xl sm:pt-2">{t("home.scorers")}</h2>
           {data.scorers.length ? (
             <ol className="panel divide-y divide-line">
               {data.scorers.slice(0, 5).map((scorer, i) => (
                 <li key={scorer.id} className="flex items-center gap-3 px-4 py-3">
                   <span className="w-4 text-sm text-muted">{i + 1}</span>
                   <span className="flex-1">{playerName(scorer)}</span>
-                  <span className="font-display font-bold">{scorer.goal_count}</span>
+                  <span className="tabular font-display text-lg font-black">{scorer.goal_count}</span>
                 </li>
               ))}
             </ol>

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { LANGUAGES } from "../i18n";
+import { BibMark } from "./BibMark";
 import { useAuth } from "../store/auth";
 
 const NAV = [
@@ -58,9 +59,7 @@ export function Layout() {
       <header className="fence bg-asphalt text-chalk">
         <div className="mx-auto flex max-w-6xl items-end gap-x-8 px-4 pt-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 pb-3" aria-label={t("nav.home")}>
-            <span className="grid h-8 w-7 place-items-end bg-bib pb-1 font-display text-sm font-black text-asphalt" aria-hidden="true">
-              <span className="w-full text-center">1</span>
-            </span>
+            <BibMark />
             <span className="font-display text-lg font-extrabold [font-stretch:85%]">{t("nav.brand")}</span>
           </Link>
           <nav aria-label={t("nav.main")} className="hidden gap-6 md:flex">
