@@ -7,6 +7,8 @@ x-web-a: &web_a
     DATABASE_URL: postgres://${POSTGRES_USER:-league}:${POSTGRES_PASSWORD:-league}@db_a:5432/${POSTGRES_DB:-league}
     REDIS_URL: redis://redis:6379/0
     ANALYTICS_URL: http://analytics:8001
+    # Django is published on localhost:8000 (nginx); the SPA on :3000 links there.
+    PUBLIC_BACKEND_URL: http://localhost:8000
     ANALYTICS_SERVICE_TOKEN: ${ANALYTICS_SERVICE_TOKEN:-dev-service-token}
   volumes:
     - static_a:/app/staticfiles

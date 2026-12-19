@@ -57,8 +57,9 @@ class ProfileSerializer(serializers.ModelSerializer):
             "preferred_number",
             "captain_of",
             "is_league_admin",
+            "is_staff",
         )
-        read_only_fields = ("id", "username")
+        read_only_fields = ("id", "username", "is_staff")
 
     def get_captain_of(self, user: User) -> list[dict[str, Any]]:
         return TeamShortSerializer(user.captained_teams.order_by("name"), many=True).data

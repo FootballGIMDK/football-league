@@ -133,9 +133,37 @@ def test_match_filter_by_team(api, season_with_teams):
     assert response.data["count"] == 1
 
 
-def test_schema_and_docs(api):
-    assert api.get(reverse("api:schema")).status_code == 200
-    assert api.get(reverse("api:docs")).status_code == 200
+def test_api_schema_is_for_staff_only(api, user):
+    url = reverse("api:schema")
+    # Anonymous: 401 (the JWT authenticator asks for credentials).
+    assert api.get(url).status_code == 401
+    # A logged-in player (not staff): 403.
+    api.force_authenticate(user)
+    assert api.get(url).status_code == 403
+    api.force_authenticate(UserFactory(is_staff=True))
+    assert api.get(url).status_code == 200
+
+
+def test_swagger_page_asks_non_staff_to_log_in_to_admin(client, user):
+    url = reverse("api:docs")
+    for visitor in (None, user):  # anonymous, then a player without staff rights
+        if visitor:
+            client.force_login(visitor)
+        response = client.get(url)
+        assert response.status_code == 302
+        assert "/admin/login/" in response["Location"]
+    # A league admin is staff: Swagger opens with the admin session.
+    client.force_login(UserFactory(is_staff=True))
+    assert client.get(url).status_code == 200
+
+
+def test_docs_link_only_for_staff_in_templates(client, user):
+    docs = reverse("api:docs")
+    assert docs not in client.get("/uk/").content.decode()
+    client.force_login(user)
+    assert docs not in client.get("/uk/").content.decode()
+    client.force_login(UserFactory(is_staff=True))
+    assert docs in client.get("/uk/").content.decode()
 
 
 def test_match_detail_includes_goals(api):

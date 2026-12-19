@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { LANGUAGES } from "../i18n";
 import { BibMark } from "./BibMark";
+import { useBackendUrl } from "../hooks/useBackendUrl";
 import { useAuth } from "../store/auth";
 
 const NAV = [
@@ -53,6 +54,7 @@ export function Layout() {
   const access = useAuth((s) => s.access);
   const logout = useAuth((s) => s.logout);
   const navigate = useNavigate();
+  const backendUrl = useBackendUrl();
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -110,9 +112,17 @@ export function Layout() {
 
       <footer className="mx-auto mb-20 flex w-full max-w-6xl flex-wrap justify-between gap-2 border-t-2 border-asphalt px-4 py-6 text-sm text-muted sm:px-6 md:mb-0">
         <span>{t("nav.footer")}</span>
-        <a className="hover:text-bib-deep" href="/api/v1/docs/">
-          {t("nav.apiDocs")}
-        </a>
+        {/* Staff only: the server refuses the docs to everyone else anyway. */}
+        {user?.is_staff && (
+          <span className="flex gap-4">
+            <a className="hover:text-bib-deep" href={`${backendUrl}/api/v1/docs/`}>
+              {t("nav.apiDocs")}
+            </a>
+            <a className="hover:text-bib-deep" href={`${backendUrl}/admin/`}>
+              {t("nav.admin")}
+            </a>
+          </span>
+        )}
       </footer>
 
       <nav

@@ -69,7 +69,9 @@ export const authApi = {
       .post<TokenPair & { created: boolean }>("/auth/google/", { credential })
       .then((r) => r.data),
   config: () =>
-    api.get<{ google_client_id: string }>("/auth/config/").then((r) => r.data),
+    api
+      .get<{ google_client_id: string; backend_url: string }>("/auth/config/")
+      .then((r) => r.data),
   me: () => api.get<Profile>("/me/").then((r) => r.data),
   updateMe: (patch: Partial<Profile>) => api.patch<Profile>("/me/", patch).then((r) => r.data),
   myMemberships: () => api.get<MyMembership[]>("/me/memberships/").then((r) => r.data),

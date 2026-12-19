@@ -1,5 +1,7 @@
+from django.contrib.admin.views.decorators import staff_member_required
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from rest_framework.permissions import IsAdminUser
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -25,7 +27,17 @@ urlpatterns = [
     path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("me/", views.MeView.as_view(), name="me"),
     path("me/memberships/", views.MyMembershipsView.as_view(), name="my-memberships"),
-    path("schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("docs/", SpectacularSwaggerView.as_view(url_name="api:schema"), name="docs"),
+    # API docs are for staff only (league admins, superusers): the server checks it,
+    # hiding the link is not enough. The schema is JSON for tools: 401/403.
+    # The Swagger page is for people: staff_member_required sends them to the admin
+    # login first, then Swagger works with that admin session.
+    path("schema/", SpectacularAPIView.as_view(permission_classes=[IsAdminUser]), name="schema"),
+    path(
+        "docs/",
+        staff_member_required(
+            SpectacularSwaggerView.as_view(url_name="api:schema", permission_classes=[IsAdminUser])
+        ),
+        name="docs",
+    ),
     path("", include(router.urls)),
 ]

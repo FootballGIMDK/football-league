@@ -23,12 +23,14 @@
       <li class="nav-item"><a class="nav-link" href="{% url 'league:team_list' %}">{% translate "Teams" %}</a></li>
       <li class="nav-item"><a class="nav-link" href="{% url 'league:scorers' %}">{% translate "Top scorers" %}</a></li>
       <li class="nav-item"><a class="nav-link" href="{% url 'league:analytics' %}">{% translate "Analytics" %}</a></li>
-      <li class="nav-item"><a class="nav-link" href="/api/v1/docs/">API</a></li>
     </ul>
     <ul class="navbar-nav align-items-center">
       {% if user.is_authenticated %}
         <li class="nav-item"><a class="nav-link" href="{% url 'users:profile' %}">{{ user }}</a></li>
-        {% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>{% endif %}
+        {% if user.is_staff %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'api:docs' %}">API</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
+        {% endif %}
         <li class="nav-item">
           <form action="{% url 'logout' %}" method="post">{% csrf_token %}
             <button class="btn btn-link nav-link">{% translate "Log out" %}</button>

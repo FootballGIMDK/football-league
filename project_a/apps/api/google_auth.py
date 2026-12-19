@@ -101,4 +101,7 @@ class AuthConfigView(APIView):
     permission_classes = (permissions.AllowAny,)
 
     def get(self, request: Request) -> Response:
-        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID})
+        # Where Django itself lives (admin, API docs). The SPA may be served from another
+        # domain (Vercel), so links to the backend must be absolute.
+        backend_url = settings.PUBLIC_BACKEND_URL or request.build_absolute_uri("/").rstrip("/")
+        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID, "backend_url": backend_url})

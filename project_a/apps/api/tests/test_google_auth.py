@@ -68,4 +68,8 @@ def test_google_login_disabled_without_client_id(settings):
 
 def test_auth_config_exposes_client_id(api):
     response = api.get(reverse("api:auth_config"))
-    assert response.data == {"google_client_id": "test-client.apps.googleusercontent.com"}
+    assert response.data == {
+        "google_client_id": "test-client.apps.googleusercontent.com",
+        # No PUBLIC_BACKEND_URL in tests: the address comes from the request.
+        "backend_url": "http://testserver",
+    }

@@ -6,6 +6,7 @@ import { errorMessage } from "../api/client";
 import { leagueApi, rolesApi } from "../api/endpoints";
 import type { SeasonEntry, TeamShort } from "../api/types";
 import { useApi } from "../hooks/useApi";
+import { useBackendUrl } from "../hooks/useBackendUrl";
 import { formatDay, formatMoney } from "../lib/football";
 import { ApplicationsList } from "./ApplicationsList";
 import { Crest } from "./Crest";
@@ -166,6 +167,7 @@ function EntryRow({ entry, onChange }: { entry: SeasonEntry; onChange: () => voi
 /** The league admin's tab: every request to every team, and the season's entry fees. */
 export function LeagueAdminPanel() {
   const { t } = useTranslation();
+  const backendUrl = useBackendUrl();
   const { data, error, firstLoad, reload } = useRoleData();
   if (firstLoad) return <Loading />;
   if (error && !data) return <ErrorBox message={error} onRetry={reload} />;
@@ -204,7 +206,7 @@ export function LeagueAdminPanel() {
         )}
         <p className="text-sm text-muted">
           {t("roles.adminHint")}{" "}
-          <a href="/admin/league/team/" className="font-medium text-bib-deep hover:underline">
+          <a href={`${backendUrl}/admin/league/team/`} className="font-medium text-bib-deep hover:underline">
             {t("roles.adminLink")}
           </a>
         </p>

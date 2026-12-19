@@ -194,6 +194,8 @@ CI (`.github/workflows/ci.yml`) на кожен push запускає:
 | `POST /season-entries/{id}/confirm-payment/` | адмін ліги підтверджує оплату внеску |
 
 Читати може будь-хто, змінювати лише група Organizers (`DjangoModelPermissionsOrAnonReadOnly`).
+Документація API (`/api/v1/docs/`, `/api/v1/schema/`) лише для `is_staff`: Swagger спершу просить увійти в адмінку
+(`staff_member_required`), схема без прав відповідає 401/403. Посилання на неї й на адмінку бачить тільки staff.
 Заявки й внески мають власні права: капітан діє лише в межах своєї команди.
 
 ```bash

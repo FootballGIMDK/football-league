@@ -14,7 +14,8 @@
     "language": "Language",
     "footer": "Amateur football league",
     "apiDocs": "API docs",
-    "title": "League: amateur football"
+    "title": "League: amateur football",
+    "admin": "Admin"
   },
   "common": {
     "loading": "Loading…",

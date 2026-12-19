@@ -97,6 +97,9 @@ ANALYTICS_SERVICE_TOKEN = env("ANALYTICS_SERVICE_TOKEN", default="dev-service-to
 
 # Sign in with Google (OAuth client ID from Google Cloud Console). Empty = button hidden.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+# Public address of this Django site, for links from the SPA (admin, API docs).
+# Empty: taken from the request.
+PUBLIC_BACKEND_URL = env("PUBLIC_BACKEND_URL", default="")
 
 # Sentry: error monitoring, on only when SENTRY_DSN is set.
 SENTRY_DSN = env("SENTRY_DSN", default="")

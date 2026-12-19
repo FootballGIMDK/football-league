@@ -16,6 +16,8 @@ export interface Profile extends Omit<Player, "preferred_number"> {
   /** Roles, read-only: the teams this user captains and whether they run the league. */
   captain_of: TeamShort[];
   is_league_admin: boolean;
+  /** Staff may open the Django admin and the API docs. */
+  is_staff: boolean;
 }
 
 export interface TeamShort {
