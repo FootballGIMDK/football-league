@@ -47,6 +47,29 @@ services:
         sync: false # optional
       - key: GOOGLE_CLIENT_ID
         sync: false # optional: Google sign-in for the SPA
+      - key: PUBLIC_BACKEND_URL # where the SPA links to /admin/ and /api/v1/docs/
+        value: https://football-league-fcn1.onrender.com
+
+  # React SPA: Render builds frontend/ and serves dist/ as a static site (free, does not sleep).
+  # /api/* is proxied to the backend, so the browser stays on one origin and CORS is not needed.
+  # Real files (index.html, /assets/*) are served first; other paths fall back to index.html
+  # for React Router.
+  - type: web
+    name: football-league-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://football-league-fcn1.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
 
   - type: web
     name: football-league-analytics

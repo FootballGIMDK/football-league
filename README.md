@@ -91,7 +91,7 @@ flowchart LR
 Python 3.12 · Django 5.2 · DRF · simplejwt · drf-spectacular · PostgreSQL 16 · Redis 7 ·
 Celery 5 · Gunicorn · NGINX · WhiteNoise · Sentry · Docker Compose · pytest · ruff ·
 GitHub Actions · Render · React 19 · TypeScript · Vite · React Router · Zustand · axios ·
-Tailwind CSS 4 · i18next · Vitest · Vercel
+Tailwind CSS 4 · i18next · Vitest
 
 ## Швидкий старт (Docker Compose)
 
@@ -216,6 +216,7 @@ curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
 
 `render.yaml` — це Blueprint, який описує:
 - обидва сервіси;
+- React SPA як статичний сайт (`football-league-web`);
 - PostgreSQL (ProjectB використовує окрему схему `analytics`);
 - Redis (Key Value).
 
@@ -231,10 +232,14 @@ curl localhost:8000/api/v1/me/ -H "Authorization: Bearer <access>"
 - створює адміна;
 - заповнює демо-дані.
 
-### Фронтенд (Vercel)
+### Фронтенд
 
-`frontend/vercel.json`: Vercel збирає SPA, а запити `/api/*` переписує (rewrite) на бекенд
-на Render. Браузер бачить один домен, тому CORS не потрібен.
+Основний варіант — Render static site з того ж Blueprint: Render збирає `frontend/`
+і роздає `dist/`. Запити `/api/*` переписуються (rewrite) на бекенд, решта шляхів
+віддає `index.html` для React Router. Браузер бачить один домен, тому CORS не потрібен.
+`PUBLIC_BACKEND_URL` на бекенді каже SPA, куди вести посилання на адмінку й Swagger.
+
+Запасний варіант — Vercel: `frontend/vercel.json` робить те саме.
 
 ## Моніторинг
 
