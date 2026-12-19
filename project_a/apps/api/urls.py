@@ -14,6 +14,8 @@ router.register("seasons", views.SeasonViewSet, basename="season")
 router.register("teams", views.TeamViewSet, basename="team")
 router.register("matches", views.MatchViewSet, basename="match")
 router.register("goals", views.GoalViewSet, basename="goal")
+router.register("applications", views.ApplicationViewSet, basename="application")
+router.register("season-entries", views.SeasonEntryViewSet, basename="season-entry")
 
 urlpatterns = [
     path("auth/register/", views.RegisterView.as_view(), name="register"),

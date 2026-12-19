@@ -15,6 +15,7 @@ describe("auth store", () => {
     useAuth.getState().setUser({
       id: 1, username: "u", email: "u@x.com", first_name: "", last_name: "",
       phone: "", position: "", preferred_number: null,
+      captain_of: [], is_league_admin: false,
     });
     const saved = JSON.parse(localStorage.getItem("league-auth") ?? "{}");
     expect(saved.state).toEqual({ access: "a", refresh: "r" });

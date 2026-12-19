@@ -1,5 +1,6 @@
 import { api } from "./client";
 import type {
+  Application,
   Match,
   Membership,
   MyMembership,
@@ -7,6 +8,7 @@ import type {
   Profile,
   Scorer,
   Season,
+  SeasonEntry,
   StandingRow,
   Team,
   TokenPair,
@@ -75,4 +77,18 @@ export const authApi = {
     api
       .post<MyMembership>("/me/memberships/", { team, number: number ?? null })
       .then((r) => r.data),
+};
+
+/** Captain and league admin actions. The server decides which teams each user sees. */
+export const rolesApi = {
+  applications: () => api.get<Application[]>("/applications/").then((r) => r.data),
+  approve: (id: number, number: number | null) =>
+    api.post<Application>(`/applications/${id}/approve/`, { number }).then((r) => r.data),
+  reject: (id: number) =>
+    api.post<Application>(`/applications/${id}/reject/`).then((r) => r.data),
+  entries: () => api.get<SeasonEntry[]>("/season-entries/").then((r) => r.data),
+  enterTeam: (team: number) =>
+    api.post<SeasonEntry>("/season-entries/", { team }).then((r) => r.data),
+  confirmPayment: (id: number) =>
+    api.post<SeasonEntry>(`/season-entries/${id}/confirm-payment/`).then((r) => r.data),
 };

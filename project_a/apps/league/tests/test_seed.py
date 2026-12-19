@@ -1,7 +1,9 @@
 import pytest
 from django.core.management import CommandError, call_command
 
-from apps.league.models import Goal, Match, Team
+from apps.league.models import Goal, Match, SeasonEntry, Team
+from apps.league.services import is_league_admin
+from apps.users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -33,3 +35,12 @@ def test_seed_flush_recreates_data():
     call_command("seed_league")
     call_command("seed_league", "--flush")
     assert Team.objects.count() == 8
+
+
+def test_seed_creates_roles_for_the_demo():
+    call_command("seed_league")
+    # Every captain is in the "Captains" group, kept in sync by the Team signal.
+    for team in Team.objects.all():
+        assert team.captain.groups.filter(name="Captains").exists()
+    assert is_league_admin(User.objects.get(username="league_admin"))
+    assert SeasonEntry.objects.filter(payment_status=SeasonEntry.PaymentStatus.UNPAID).count() == 1

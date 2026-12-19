@@ -65,6 +65,15 @@ export function formatDay(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** An entry fee in hryvnias, e.g. "1 500 ₴". The API sends decimals as strings. */
+export function formatMoney(amount: string): string {
+  return new Intl.NumberFormat(LOCALES[currentLanguage()], {
+    style: "currency",
+    currency: "UAH",
+    maximumFractionDigits: 0,
+  }).format(Number(amount));
+}
+
 export function formatTime(iso: string): string {
   return new Intl.DateTimeFormat(LOCALES[currentLanguage()], {
     hour: "2-digit",

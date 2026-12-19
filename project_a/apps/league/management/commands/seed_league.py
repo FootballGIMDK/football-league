@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.league.models import Goal, Match, Membership, Season, SeasonEntry, Team
-from apps.league.services import round_robin
+from apps.league.services import LEAGUE_ADMINS_GROUP, round_robin
 
 User = get_user_model()
 
@@ -34,6 +34,7 @@ FIRST_NAMES = "Andrii Oleh Taras Dmytro Ivan Maksym Yurii Bohdan Serhii Roman Ar
 LAST_NAMES = "Shevchuk Koval Bondar Tkachenko Kravets Melnyk Boyko Lysenko Moroz Rudenko".split()
 POSITIONS = ["GK", "DF", "DF", "DF", "MF", "MF", "FW", "FW"]  # 8 players per team
 PASSWORD = "player12345"
+LEAGUE_ADMIN = "league_admin"
 VENUES = ["Central Stadium, pitch 1", "Central Stadium, pitch 2", "Park Arena"]
 
 
@@ -55,12 +56,13 @@ class Command(BaseCommand):
         season = self._create_season()
         teams = self._create_teams(rng, season)
         self._create_fixtures(rng, season, teams)
+        self._create_league_admin()
 
         self.stdout.write(
             self.style.SUCCESS(
                 f"Seeded: {len(teams)} teams, {User.objects.filter(teams__isnull=False).count()} "
                 f"players, {season.matches.count()} matches, {Goal.objects.count()} goals. "
-                f"Player password: {PASSWORD}"
+                f"League admin: {LEAGUE_ADMIN}. Password for everyone: {PASSWORD}"
             )
         )
 
@@ -71,6 +73,7 @@ class Command(BaseCommand):
         Team.objects.all().delete()  # memberships and entries go with it (CASCADE)
         Season.objects.all().delete()
         User.objects.filter(username__startswith="player_").delete()
+        User.objects.filter(username=LEAGUE_ADMIN).delete()
 
     def _create_season(self) -> Season:
         today = timezone.localdate()
@@ -84,9 +87,10 @@ class Command(BaseCommand):
         )
 
     def _create_teams(self, rng: random.Random, season: Season) -> list[Team]:
-        # Every new user lands in "Players" automatically (post_save signal in apps.users).
-        captains_group, _ = Group.objects.get_or_create(name="Captains")
+        # Every new user lands in "Players" automatically (post_save signal in apps.users);
+        # the captain joins "Captains" when the team is saved (signal in apps.league).
         teams = []
+        paid = SeasonEntry.PaymentStatus.PAID
         player_no = 0
         for name in TEAM_NAMES:
             squad = []
@@ -102,7 +106,6 @@ class Command(BaseCommand):
                 )
                 squad.append(player)
             captain = squad[-1]
-            captain.groups.add(captains_group)
             team = Team.objects.create(name=name, slug=slugify(name), captain=captain)
             Membership.objects.bulk_create(
                 Membership(player=p, team=team, number=n, status=Membership.Status.ACTIVE)
@@ -111,11 +114,24 @@ class Command(BaseCommand):
             SeasonEntry.objects.create(
                 season=season,
                 team=team,
-                payment_status=SeasonEntry.PaymentStatus.PAID,
-                paid_at=timezone.now(),
+                # The last team has not paid yet: something for the league admin to confirm.
+                payment_status=paid if name != TEAM_NAMES[-1] else SeasonEntry.PaymentStatus.UNPAID,
+                paid_at=timezone.now() if name != TEAM_NAMES[-1] else None,
             )
             teams.append(team)
         return teams
+
+    def _create_league_admin(self) -> None:
+        """A league admin for the demo: reviews every request and confirms fees in the SPA."""
+        admin = User.objects.create_user(
+            username=LEAGUE_ADMIN,
+            email=f"{LEAGUE_ADMIN}@example.com",
+            password=PASSWORD,
+            first_name="Liga",
+            last_name="Admin",
+            is_staff=True,  # also lets them into the Django admin
+        )
+        admin.groups.add(Group.objects.get(name=LEAGUE_ADMINS_GROUP))
 
     def _create_fixtures(self, rng: random.Random, season: Season, teams: list[Team]) -> None:
         now = timezone.now()

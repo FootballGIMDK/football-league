@@ -13,6 +13,9 @@ export interface Profile extends Omit<Player, "preferred_number"> {
   email: string;
   phone: string;
   preferred_number: number | null;
+  /** Roles, read-only: the teams this user captains and whether they run the league. */
+  captain_of: TeamShort[];
+  is_league_admin: boolean;
 }
 
 export interface TeamShort {
@@ -102,4 +105,26 @@ export interface Paginated<T> {
 export interface TokenPair {
   access: string;
   refresh: string;
+}
+
+/** A request to join a team, as a captain or a league admin sees it. */
+export interface Application {
+  id: number;
+  player: Player;
+  team_detail: TeamShort;
+  number: number | null;
+  status: Membership["status"];
+  joined_at: string;
+}
+
+export interface SeasonEntry {
+  id: number;
+  team: number;
+  team_detail: TeamShort;
+  season: number;
+  season_name: string;
+  entry_fee: string;
+  payment_status: "unpaid" | "paid";
+  paid_at: string | null;
+  created_at: string;
 }

@@ -181,5 +181,36 @@
     "preferred_number": "Preferred number",
     "number": "Number",
     "team": "Team"
+  },
+  "roles": {
+    "tabs": "Account sections",
+    "tab": {
+      "profile": "Profile",
+      "team": "My team",
+      "league": "League"
+    },
+    "requests": "Player requests",
+    "allRequests": "Requests to all teams",
+    "noApplications": "No new requests.",
+    "number": "Number",
+    "approve": "Accept",
+    "reject": "Decline",
+    "approved": "{{name}} joins the squad as No. {{number}}.",
+    "rejected": "Request from {{name}} declined.",
+    "season": "Season",
+    "noSeason": "There is no active season right now.",
+    "notEntered": "The team is not entered yet. Season fee: {{fee}}.",
+    "enter": "Enter the team for the season",
+    "unpaidText": "Entry accepted. The {{fee}} fee is not confirmed yet: a league admin marks the payment.",
+    "paidText": "Fee paid, confirmed on {{date}}.",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "fees": "Season fees",
+    "confirm": "Confirm payment",
+    "noEntries": "No team has entered the season yet.",
+    "unpaidCount_one": "{{count}} unpaid",
+    "unpaidCount_other": "{{count}} unpaid",
+    "adminHint": "To appoint a captain or add a team:",
+    "adminLink": "team admin"
   }
 }

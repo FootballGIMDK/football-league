@@ -8,7 +8,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from apps.league.models import Goal, Match, Membership, Season, Team
+from apps.league.models import Goal, Match, Membership, Season, SeasonEntry, Team
+from apps.league.services import is_league_admin
 from apps.users.models import User, clean_unique_email
 
 
@@ -39,6 +40,10 @@ class PlayerSerializer(serializers.ModelSerializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    # Roles, read-only: the SPA shows the "My team" and "League" tabs from them.
+    captain_of = serializers.SerializerMethodField()
+    is_league_admin = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = (
@@ -50,8 +55,16 @@ class ProfileSerializer(serializers.ModelSerializer):
             "phone",
             "position",
             "preferred_number",
+            "captain_of",
+            "is_league_admin",
         )
         read_only_fields = ("id", "username")
+
+    def get_captain_of(self, user: User) -> list[dict[str, Any]]:
+        return TeamShortSerializer(user.captained_teams.order_by("name"), many=True).data
+
+    def get_is_league_admin(self, user: User) -> bool:
+        return is_league_admin(user)
 
     def validate_email(self, value: str) -> str:
         try:
@@ -134,6 +147,51 @@ class MyMembershipSerializer(serializers.ModelSerializer):
         if Membership.objects.filter(player=player, team=team).exists():
             raise serializers.ValidationError(_("You have already applied to this team."))
         return team
+
+
+class ApplicationSerializer(serializers.ModelSerializer):
+    """A request to join a team, as the captain or a league admin sees it."""
+
+    player = PlayerSerializer(read_only=True)
+    team_detail = TeamShortSerializer(source="team", read_only=True)
+
+    class Meta:
+        model = Membership
+        fields = ("id", "player", "team_detail", "number", "status", "joined_at")
+
+
+class ReviewSerializer(serializers.Serializer):
+    """Body of "approve": an optional shirt number."""
+
+    number = serializers.IntegerField(min_value=1, max_value=99, required=False, allow_null=True)
+
+
+class SeasonEntrySerializer(serializers.ModelSerializer):
+    """A team entered for a season, with the state of its entry fee.
+
+    The season is not sent by the client: entries go to the active season.
+    """
+
+    team_detail = TeamShortSerializer(source="team", read_only=True)
+    season_name = serializers.CharField(source="season.name", read_only=True)
+    entry_fee = serializers.DecimalField(
+        source="season.entry_fee", max_digits=8, decimal_places=2, read_only=True
+    )
+
+    class Meta:
+        model = SeasonEntry
+        fields = (
+            "id",
+            "team",
+            "team_detail",
+            "season",
+            "season_name",
+            "entry_fee",
+            "payment_status",
+            "paid_at",
+            "created_at",
+        )
+        read_only_fields = ("season", "payment_status", "paid_at", "created_at")
 
 
 class MatchGoalSerializer(serializers.ModelSerializer):

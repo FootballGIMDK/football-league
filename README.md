@@ -51,9 +51,17 @@ flowchart LR
 - **Користувачі:** Custom User (`AbstractUser` + позиція, номер, телефон, фото),
   реєстрація, логін, логаут, профіль.
 - **Ролі (групи створюються data migration):**
-  - Players: кожен новий користувач, додається сигналом;
-  - Captains: капітани команд;
-  - Organizers: керують лігою (права add/change/delete).
+
+  | Роль | Як отримує | Що може |
+  |---|---|---|
+  | Гість | без входу | таблиця, календар, команди, матчі, бомбардири |
+  | Гравець (Players) | автоматично при реєстрації (сигнал) | профіль, заявка в команду |
+  | Капітан (Captains) | `Team.captain`; група синхронізується сигналом на `Team` | приймає/відхиляє заявки **своєї** команди з номером, заявляє команду на сезон |
+  | Адмін ліги (Organizers, `is_staff`) | призначає суперюзер | усі заявки й команди, підтверджує внески, адмінка ліги (add/change/delete) |
+  | Суперюзер | `createsuperuser` | усе, зокрема користувачі й групи |
+
+  Права на рівні об'єкта: `IsCaptainOrLeagueAdmin.has_object_permission` (`apps/api/permissions.py`).
+  Правила ліги (номер не зайнятий, заявку розглядають один раз, `select_for_update`) у `apps/league/services.py`.
 - **CBV з наслідуванням:** власний `SeasonMixin`, `LoginRequiredMixin`, `DetailView` за slug.
 - **REST API ProjectA `/api/v1/`:**
   - JWT (simplejwt), Swagger на `/api/v1/docs/`;
@@ -112,7 +120,9 @@ docker compose exec web_a python manage.py createsuperuser
 | Health check | `/health/` в обох сервісах |
 
 `seed_league` створює:
-- 8 команд і 64 гравців (пароль `player12345`);
+- 8 команд і 64 гравців, капітан кожної команди — останній гравець складу;
+- адмін ліги `league_admin` (вкладка «Ліга» в кабінеті), пароль у всіх `player12345`;
+- внесок останньої команди не сплачено, щоб було що підтвердити;
 - сезон із 28 матчами за круговою системою.
 
 Частина матчів уже зіграна, і їхні результати автоматично йдуть у ProjectB. Якщо треба
@@ -148,7 +158,7 @@ cd frontend && npm install && npm run dev      # http://localhost:5173
 ## Тести та лінтер
 
 ```bash
-cd project_a && ../.venv/bin/pytest      # 92 тести: unit, integration (A→B з mock), API, Google
+cd project_a && ../.venv/bin/pytest      # 111 тестів: unit, integration (A→B з mock), API, ролі, Google
 cd frontend && npm test                  # 18 тестів Vitest: interceptor, store, i18n, утиліти, таблиця
 cd project_b && ../.venv/bin/pytest      # 8 тестів API аналітики
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
@@ -178,8 +188,13 @@ CI (`.github/workflows/ci.yml`) на кожен push запускає:
 | `/teams/`, `/teams/{slug}/players/` | команди, склад |
 | `/matches/?season=&status=&round=&team=<slug>` | матчі з фільтрами |
 | `/goals/` | голи |
+| `GET /applications/?status=` | заявки в команди: капітан бачить свої, адмін ліги всі |
+| `POST /applications/{id}/approve/` `{"number": 7}`, `POST /applications/{id}/reject/` | прийняти чи відхилити заявку |
+| `GET/POST /season-entries/` | заявки команд на активний сезон і стан внеску |
+| `POST /season-entries/{id}/confirm-payment/` | адмін ліги підтверджує оплату внеску |
 
 Читати може будь-хто, змінювати лише група Organizers (`DjangoModelPermissionsOrAnonReadOnly`).
+Заявки й внески мають власні права: капітан діє лише в межах своєї команди.
 
 ```bash
 curl -X POST localhost:8000/api/v1/auth/token/ -d "username=player_1&password=player12345"
