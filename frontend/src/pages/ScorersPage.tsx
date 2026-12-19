@@ -37,9 +37,9 @@ export function ScorersPage() {
                   </span>
                 )}
               </span>
-              <span className="h-1.5 rounded-full bg-turf-soft" aria-hidden="true">
+              <span className="h-1.5 rounded-full bg-bib-soft" aria-hidden="true">
                 <span
-                  className="block h-full rounded-full bg-turf"
+                  className="block h-full rounded-full bg-asphalt"
                   style={{ width: `${(scorer.goal_count / best) * 100}%` }}
                 />
               </span>

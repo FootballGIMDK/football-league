@@ -12,8 +12,8 @@ import { POSITIONS } from "../lib/football";
 import { useAuth } from "../store/auth";
 
 const STATUS_STYLE: Record<MyMembership["status"], string> = {
-  pending: "bg-card-yellow/25 text-ink",
-  active: "bg-turf text-chalk",
+  pending: "bg-paint/25 text-ink",
+  active: "bg-asphalt text-chalk",
   rejected: "bg-card-red/15 text-card-red",
 };
 
@@ -87,7 +87,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <button className="btn" disabled={busy}>
           {busy ? t("cabinet.saving") : t("cabinet.save")}
         </button>
-        {message && <span role="status" className="text-turf">{message}</span>}
+        {message && <span role="status" className="text-bib-deep">{message}</span>}
       </div>
       {error && (
         <div className="sm:col-span-2">
@@ -131,7 +131,7 @@ export function CabinetPage() {
             <h2 id="my-teams" className="text-lg font-bold">
               {t("cabinet.myTeams")}
             </h2>
-            <Link to="/me/join" className="text-sm font-medium text-turf hover:underline">
+            <Link to="/me/join" className="text-sm font-medium text-bib-deep hover:underline">
               {t("cabinet.apply")}
             </Link>
           </div>
@@ -140,11 +140,11 @@ export function CabinetPage() {
               {memberships.map((m) => (
                 <li key={m.id} className="panel flex items-center gap-3 p-3">
                   <Crest team={m.team_detail} size="sm" />
-                  <Link to={`/teams/${m.team_detail.slug}`} className="flex-1 font-medium hover:text-turf">
+                  <Link to={`/teams/${m.team_detail.slug}`} className="flex-1 font-medium hover:text-bib-deep">
                     {m.team_detail.name}
                     {m.number && <span className="ml-2 text-muted">№{m.number}</span>}
                   </Link>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[m.status]}`}>
+                  <span className={`rounded-[3px] px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[m.status]}`}>
                     {t(`cabinet.status.${m.status}`)}
                   </span>
                 </li>
@@ -153,7 +153,7 @@ export function CabinetPage() {
           ) : (
             <Empty>
               {t("cabinet.noTeamsBefore")}{" "}
-              <Link to="/me/join" className="font-medium text-turf hover:underline">
+              <Link to="/me/join" className="font-medium text-bib-deep hover:underline">
                 {t("cabinet.noTeamsLink")}
               </Link>{" "}
               {t("cabinet.noTeamsAfter")}

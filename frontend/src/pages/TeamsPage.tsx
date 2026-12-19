@@ -22,7 +22,7 @@ export function TeamsPage() {
           <li key={team.id}>
             <Link
               to={`/teams/${team.slug}`}
-              className="panel flex h-full items-center gap-4 p-4 hover:border-turf"
+              className="panel flex h-full items-center gap-4 p-4 hover:border-bib"
             >
               <Crest team={team} />
               <span className="grid">

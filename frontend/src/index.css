@@ -1,31 +1,38 @@
-@import "@fontsource-variable/onest";
-@import "@fontsource/unbounded/500.css";
-@import "@fontsource/unbounded/700.css";
-@import "@fontsource/unbounded/900.css";
+@import "@fontsource-variable/tektur/standard.css";
+@import "@fontsource-variable/geologica";
 @import "tailwindcss";
 
-/* Design tokens: a Sunday-league pitch. Turf green, chalk lines, referee cards. */
+/*
+ * Design tokens: "Korobka", the fenced city court where amateur leagues play.
+ * Concrete and asphalt, painted court lines, and one loud colour: the orange training bib.
+ */
 @theme {
-  --color-turf: #1e6b45;
-  --color-turf-deep: #154e33;
-  --color-turf-soft: #e3eee6;
-  --color-chalk: #f4f7f1;
-  --color-ink: #14231b;
-  --color-muted: #5e6e64;
-  --color-line: #d3ddd4;
-  --color-card-yellow: #f3c33b;
-  --color-card-red: #d8452f;
+  --color-concrete: #e7e9e5;
+  --color-paper: #f8f8f5;
+  --color-asphalt: #252a2f;
+  --color-asphalt-2: #353b42;
+  --color-chalk: #f3f4ef;
+  --color-ink: #1f2428;
+  --color-muted: #5f666c;
+  --color-line: #c9cec8;
+  --color-bib: #ff5c1a;
+  --color-bib-deep: #b23c08;
+  --color-bib-soft: #ffe2d3;
+  --color-paint: #f4cd2a;
+  --color-grass: #2d8655;
+  --color-card-red: #cf3b28;
 
-  --font-sans: "Onest Variable", system-ui, sans-serif;
-  --font-display: "Unbounded", "Onest Variable", sans-serif;
+  --font-sans: "Geologica Variable", system-ui, sans-serif;
+  --font-display: "Tektur Variable", "Geologica Variable", sans-serif;
 
-  --radius-panel: 1.75rem;
-  --radius-box: 1.125rem;
+  /* Hierarchy of corners: the court is sharp, controls are slightly soft. */
+  --radius-panel: 0.25rem;
+  --radius-box: 0.375rem;
 }
 
 @layer base {
   html {
-    background: var(--color-chalk);
+    background: var(--color-concrete);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -36,25 +43,26 @@
   }
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
-    line-height: 1.15;
+    font-weight: 800;
+    font-stretch: 88%;
+    letter-spacing: -0.005em;
+    line-height: 1.1;
   }
   :focus-visible {
-    outline: 3px solid var(--color-card-yellow);
+    outline: 3px solid var(--color-paint);
     outline-offset: 2px;
-    border-radius: 0.5rem;
   }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* One orchestrated moment: the score on the turf panel counts in. */
+/* One orchestrated moment: the score on the court panel is "painted" in. */
 @keyframes score-in {
-  from { opacity: 0; transform: translateY(0.35em) scale(0.96); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
 }
-.score-in { animation: score-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.score-in { animation: score-in 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .score-in { animation: none; }
 }
@@ -65,25 +73,26 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 9999px;
-    background: var(--color-turf);
+    border-radius: var(--radius-box);
+    background: var(--color-asphalt);
     color: var(--color-chalk);
-    padding: 0.7rem 1.4rem;
+    padding: 0.7rem 1.3rem;
     font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--color-bib);
     transition: background-color 150ms;
   }
-  .btn:hover { background: var(--color-turf-deep); }
+  .btn:hover { background: var(--color-asphalt-2); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-ghost {
     display: inline-flex;
     align-items: center;
-    border-radius: 9999px;
-    border: 1px solid var(--color-line);
-    padding: 0.5rem 1.1rem;
-    font-weight: 500;
-    background: white;
+    border-radius: var(--radius-box);
+    border: 1.5px solid var(--color-asphalt);
+    padding: 0.45rem 1rem;
+    font-weight: 600;
+    background: transparent;
   }
-  .btn-ghost:hover { border-color: var(--color-turf); color: var(--color-turf); }
+  .btn-ghost:hover { background: var(--color-asphalt); color: var(--color-chalk); }
   .field {
     display: grid;
     gap: 0.35rem;
@@ -93,21 +102,28 @@
   .field input, .field select {
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--color-line);
-    border-radius: 0.75rem;
-    background: white;
+    border: 0;
+    border-bottom: 2px solid var(--color-asphalt);
+    border-radius: var(--radius-box) var(--radius-box) 0 0;
+    background: var(--color-paper);
     padding: 0.65rem 0.85rem;
     font-weight: 400;
     font-size: 1rem;
   }
   .field input:focus, .field select:focus {
     outline: none;
-    border-color: var(--color-turf);
-    box-shadow: 0 0 0 3px rgb(30 107 69 / 0.18);
+    border-bottom-color: var(--color-bib);
+    background: white;
   }
   .panel {
-    border: 1px solid var(--color-line);
     border-radius: var(--radius-box);
-    background: white;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-line);
+  }
+  /* Chain-link fence: the edge of the court, used on the header and the scoreboard. */
+  .fence {
+    background-image:
+      repeating-linear-gradient(45deg, rgb(243 244 239 / 0.12) 0 1.5px, transparent 1.5px 11px),
+      repeating-linear-gradient(-45deg, rgb(243 244 239 / 0.12) 0 1.5px, transparent 1.5px 11px);
   }
 }

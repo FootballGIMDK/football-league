@@ -5,7 +5,7 @@ export function Loading({ label }: { label?: string }) {
   const { t } = useTranslation();
   return (
     <div role="status" className="flex items-center gap-3 py-10 text-muted">
-      <span className="size-4 animate-spin rounded-full border-2 border-turf border-t-transparent" />
+      <span className="size-4 animate-spin rounded-full border-2 border-bib border-t-transparent" />
       {label ?? t("common.loading")}
     </div>
   );
@@ -28,7 +28,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-box border border-dashed border-line px-5 py-8 text-muted">
+    <div className="rounded-box border-2 border-dashed border-line px-5 py-8 text-muted">
       {children}
     </div>
   );

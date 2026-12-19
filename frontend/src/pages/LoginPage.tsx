@@ -76,7 +76,7 @@ export function LoginPage() {
       </form>
       <p className="text-sm text-muted">
         {t("auth.noAccount")}{" "}
-        <Link to="/register" className="font-medium text-turf hover:underline">
+        <Link to="/register" className="font-medium text-bib-deep hover:underline">
           {t("auth.registerLink")}
         </Link>
       </p>

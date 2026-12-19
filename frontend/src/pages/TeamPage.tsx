@@ -69,7 +69,7 @@ export function TeamPage() {
             <ul className="panel divide-y divide-line">
               {players.map((m) => (
                 <li key={m.id} className="flex items-center gap-4 px-4 py-3">
-                  <span className="w-8 text-right font-display text-xl font-black text-turf">
+                  <span className="w-8 text-right font-display text-xl font-black text-bib-deep">
                     {m.number ?? "–"}
                   </span>
                   <span className="grid">

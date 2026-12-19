@@ -61,8 +61,8 @@ export function JoinTeamPage() {
           <li
             key={label}
             aria-current={i === step ? "step" : undefined}
-            className={`flex flex-1 items-center gap-2 rounded-full px-3 py-2 text-sm font-medium ${
-              i === step ? "bg-ink text-chalk" : i < step ? "bg-turf-soft text-turf" : "border border-line text-muted"
+            className={`flex flex-1 items-center gap-2 rounded-box px-3 py-2 text-sm font-medium ${
+              i === step ? "bg-ink text-chalk" : i < step ? "bg-bib-soft text-bib-deep" : "border border-line text-muted"
             }`}
           >
             <span className="font-display">{i + 1}</span>
@@ -81,7 +81,7 @@ export function JoinTeamPage() {
                   type="button"
                   disabled={already}
                   onClick={() => setSelected(option)}
-                  className="panel flex w-full items-center gap-3 p-4 text-left enabled:hover:border-turf disabled:opacity-50"
+                  className="panel flex w-full items-center gap-3 p-4 text-left enabled:hover:border-bib disabled:opacity-50"
                 >
                   <Crest team={option} />
                   <span className="grid flex-1">
@@ -141,10 +141,10 @@ export function JoinTeamPage() {
       )}
 
       {step === 2 && done && (
-        <div className="grid gap-4 rounded-panel bg-turf p-8 text-chalk">
+        <div className="grid gap-4 rounded-panel bg-asphalt p-8 text-chalk">
           <p className="font-display text-2xl font-bold">{t("join.doneTitle")}</p>
           <p className="text-chalk/85">{t("join.doneText", { team: done.team_detail.name })}</p>
-          <Link to="/me" className="btn w-fit bg-chalk text-ink hover:bg-white">
+          <Link to="/me" className="btn w-fit bg-chalk text-ink hover:bg-paper">
             {t("join.toCabinet")}
           </Link>
         </div>

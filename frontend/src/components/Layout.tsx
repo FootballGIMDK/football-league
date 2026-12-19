@@ -14,7 +14,7 @@ const NAV = [
 function LanguageSwitch() {
   const { t, i18n } = useTranslation();
   return (
-    <div role="group" aria-label={t("nav.language")} className="flex rounded-full border border-line bg-white p-0.5">
+    <div role="group" aria-label={t("nav.language")} className="flex text-xs font-semibold">
       {LANGUAGES.map(({ code, label }) => {
         const active = i18n.resolvedLanguage === code;
         return (
@@ -24,7 +24,7 @@ function LanguageSwitch() {
             lang={code}
             aria-pressed={active}
             onClick={() => void i18n.changeLanguage(code)}
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${active ? "bg-turf text-chalk" : "text-muted hover:text-ink"}`}
+            className={`px-2 py-1 font-display ${active ? "bg-chalk text-asphalt" : "text-chalk/70 hover:text-chalk"}`}
           >
             {label}
           </button>
@@ -34,9 +34,16 @@ function LanguageSwitch() {
   );
 }
 
-const navClass = ({ isActive }: { isActive: boolean }) =>
-  `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-    isActive ? "bg-ink text-chalk" : "text-ink hover:bg-turf-soft"
+/** Desktop nav: the active section gets an orange stripe, like a painted line under it. */
+const topNavClass = ({ isActive }: { isActive: boolean }) =>
+  `whitespace-nowrap border-b-4 px-1 pt-1 pb-3 text-sm font-medium transition-colors ${
+    isActive ? "border-bib text-chalk" : "border-transparent text-chalk/70 hover:text-chalk"
+  }`;
+
+/** Phone nav: a tab bar fixed to the bottom of the screen, within thumb reach. */
+const tabClass = ({ isActive }: { isActive: boolean }) =>
+  `flex flex-1 flex-col items-center gap-1 border-t-4 px-1 pt-2 pb-3 text-[11px] font-medium ${
+    isActive ? "border-bib text-chalk" : "border-transparent text-chalk/65"
   }`;
 
 export function Layout() {
@@ -47,60 +54,81 @@ export function Layout() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-6">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
-        <Link to="/" className="flex items-center gap-2.5" aria-label={t("nav.home")}>
-          <span className="grid size-9 place-items-center rounded-full bg-turf" aria-hidden="true">
-            <span className="size-3.5 rounded-full border-2 border-chalk" />
-          </span>
-          <span className="font-display text-lg font-bold">{t("nav.brand")}</span>
-        </Link>
-        <nav aria-label={t("nav.main")} className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
-              {t(item.key)}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <LanguageSwitch />
-          {access ? (
-            <>
-              <NavLink to="/me" className={navClass}>
-                {user?.first_name || user?.username || t("nav.cabinet")}
+    <div className="flex min-h-dvh flex-col">
+      <header className="fence bg-asphalt text-chalk">
+        <div className="mx-auto flex max-w-6xl items-end gap-x-8 px-4 pt-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 pb-3" aria-label={t("nav.home")}>
+            <span className="grid h-8 w-7 place-items-end bg-bib pb-1 font-display text-sm font-black text-asphalt" aria-hidden="true">
+              <span className="w-full text-center">1</span>
+            </span>
+            <span className="font-display text-lg font-extrabold [font-stretch:85%]">{t("nav.brand")}</span>
+          </Link>
+          <nav aria-label={t("nav.main")} className="hidden gap-6 md:flex">
+            {NAV.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={topNavClass}>
+                {t(item.key)}
               </NavLink>
-              <button
-                type="button"
-                className="btn-ghost text-sm"
-                onClick={() => {
-                  logout();
-                  navigate("/");
-                }}
-              >
-                {t("nav.logout")}
-              </button>
-            </>
-          ) : (
-            <>
-              <NavLink to="/login" className={navClass}>
-                {t("nav.login")}
-              </NavLink>
-              <Link to="/register" className="btn py-2 text-sm">
-                {t("nav.register")}
-              </Link>
-            </>
-          )}
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3 pb-2.5">
+            <LanguageSwitch />
+            {access ? (
+              <>
+                <NavLink to="/me" className="hidden text-sm font-medium text-chalk/85 hover:text-chalk sm:inline">
+                  {user?.first_name || user?.username || t("nav.cabinet")}
+                </NavLink>
+                <button
+                  type="button"
+                  className="text-sm text-chalk/70 underline-offset-4 hover:text-chalk hover:underline"
+                  onClick={() => {
+                    logout();
+                    navigate("/");
+                  }}
+                >
+                  {t("nav.logout")}
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className="text-sm font-medium text-chalk/85 hover:text-chalk">
+                  {t("nav.login")}
+                </NavLink>
+                <Link
+                  to="/register"
+                  className="rounded-box bg-bib px-3 py-1.5 text-sm font-semibold text-asphalt hover:bg-paint"
+                >
+                  {t("nav.register")}
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </header>
-      <main className="flex-1 pb-16">
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 md:pb-16">
         <Outlet />
       </main>
-      <footer className="flex flex-wrap justify-between gap-2 border-t border-line py-6 text-sm text-muted">
+
+      <footer className="mx-auto mb-20 flex w-full max-w-6xl flex-wrap justify-between gap-2 border-t-2 border-asphalt px-4 py-6 text-sm text-muted sm:px-6 md:mb-0">
         <span>{t("nav.footer")}</span>
-        <a className="hover:text-turf" href="/api/v1/docs/">
+        <a className="hover:text-bib-deep" href="/api/v1/docs/">
           {t("nav.apiDocs")}
         </a>
       </footer>
+
+      <nav
+        aria-label={t("nav.main")}
+        className="fixed inset-x-0 bottom-0 z-20 flex bg-asphalt pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {NAV.map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.end} className={tabClass}>
+            {t(item.key)}
+          </NavLink>
+        ))}
+        <NavLink to={access ? "/me" : "/login"} className={tabClass}>
+          {access ? t("nav.cabinet") : t("nav.login")}
+        </NavLink>
+      </nav>
     </div>
   );
 }

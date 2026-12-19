@@ -41,9 +41,9 @@ export function MatchPage() {
                   key={goal.id}
                   className={`flex items-center gap-4 px-4 py-3 ${isHome ? "" : "flex-row-reverse text-right"}`}
                 >
-                  <span className="w-12 font-display font-bold text-turf">{goal.minute}'</span>
+                  <span className="w-12 font-display font-bold text-bib-deep">{goal.minute}'</span>
                   <span className="flex-1">{playerName(goal.scorer)}</span>
-                  <span className="tabular rounded-full bg-turf-soft px-3 py-0.5 text-sm font-semibold">
+                  <span className="tabular rounded-[3px] bg-bib-soft px-2 py-0.5 text-sm font-semibold">
                     {home}:{away}
                   </span>
                 </li>

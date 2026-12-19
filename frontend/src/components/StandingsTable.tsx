@@ -10,11 +10,11 @@ export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches
   const { t } = useTranslation();
   const head = (key: string) => ({ title: t(`table.${key}_title`), children: t(`table.${key}`) });
   return (
-    <div className="overflow-x-auto rounded-box border border-line bg-white">
+    <div className="panel overflow-x-auto">
       <table className="tabular w-full sm:min-w-[40rem] text-sm">
         <caption className="sr-only">{t("table.caption")}</caption>
         <thead>
-          <tr className="border-b border-line text-left text-muted">
+          <tr className="border-b-2 border-asphalt text-left text-muted">
             <th scope="col" className="w-12 py-3 pl-4 font-medium">#</th>
             <th scope="col" className="py-3 font-medium">{t("table.team")}</th>
             <th scope="col" className="w-11 py-3 text-center font-medium" {...head("P")} />
@@ -29,11 +29,11 @@ export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.team.id} className="border-b border-line/70 last:border-0">
+            <tr key={row.team.id} className={`border-b border-line/70 last:border-0 ${index === 0 ? "bg-bib-soft/60" : ""}`}>
               <td className="relative py-3 pl-4 font-display font-bold">
                 {index === 0 && (
                   <span
-                    className="absolute top-2 bottom-2 left-0 w-1.5 rounded-r bg-card-yellow"
+                    className="absolute inset-y-0 left-0 w-1.5 bg-bib"
                     aria-hidden="true"
                   />
                 )}
@@ -42,7 +42,7 @@ export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches
               <td className="py-2">
                 <Link
                   to={`/teams/${row.team.slug}`}
-                  className="flex items-center gap-3 font-medium hover:text-turf"
+                  className="flex items-center gap-2.5 font-medium hover:text-bib-deep"
                 >
                   <Crest team={row.team} size="sm" />
                   {row.team.name}
@@ -61,7 +61,7 @@ export function StandingsTable({ rows, matches }: { rows: StandingRow[]; matches
               <td className="hidden sm:table-cell">
                 <FormPills results={formGuide(matches, row.team.id)} />
               </td>
-              <td className="pr-4 text-right font-display text-base font-bold">{row.points}</td>
+              <td className="pr-4 text-right font-display text-lg font-black">{row.points}</td>
             </tr>
           ))}
         </tbody>

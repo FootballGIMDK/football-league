@@ -26,11 +26,11 @@ it("switches the interface language with the UK/EN buttons", async () => {
       <Layout />
     </MemoryRouter>,
   );
-  expect(screen.getByRole("link", { name: "Календар" })).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: "Календар" }).length).toBeGreaterThan(0);
 
   await act(async () => screen.getByRole("button", { name: "EN" }).click());
 
-  expect(screen.getByRole("link", { name: "Fixtures" })).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: "Fixtures" }).length).toBeGreaterThan(0);
   expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "true");
   expect(document.documentElement.lang).toBe("en");
 });

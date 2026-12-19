@@ -66,7 +66,7 @@ export function HomePage() {
           ) : (
             <Empty>{t("home.noGoals")}</Empty>
           )}
-          <Link to="/scorers" className="text-sm font-medium text-turf hover:underline">
+          <Link to="/scorers" className="text-sm font-medium text-bib-deep hover:underline">
             {t("home.allScorers")}
           </Link>
         </aside>
